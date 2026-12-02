@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
+import { useRafScroll } from "../hooks/useRafScroll";
 import CodeCard from "./CodeCard";
 
 const NAME_CHARS = "Harith K P".split("");
@@ -14,6 +15,27 @@ const Hero = () => {
   const cardRef = useRef(null);
   const primaryBtnRef = useRef(null);
   const effectsEnabledRef = useRef(false);
+
+  const updateHeroParallax = useCallback(() => {
+    const heroEl = heroRef.current;
+    if (!heroEl) return;
+
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduced) {
+      heroEl.style.setProperty("--hero-py", "0px");
+      return;
+    }
+
+    const rect = heroEl.getBoundingClientRect();
+    const offset = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height)));
+    heroEl.style.setProperty("--hero-py", `${(-offset * 52).toFixed(1)}px`);
+  }, []);
+
+  useRafScroll(updateHeroParallax);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return undefined;
@@ -109,7 +131,9 @@ const Hero = () => {
       onPointerMove={handleHeroPointerMove}
       onPointerLeave={handleHeroPointerLeave}
     >
-      {/* Live cursor-driven background layers */}
+      {/* Live cursor-driven & ambient parallax background layers */}
+      <div className="ambient-orb hero-orb-a ambient-orb-drift-a" aria-hidden="true" />
+      <div className="ambient-orb hero-orb-b ambient-orb-drift-b" aria-hidden="true" />
       <div className="hero-spotlight" aria-hidden="true" />
       <div className="hero-dot-grid" aria-hidden="true" />
 
@@ -187,6 +211,7 @@ const Hero = () => {
         </div>
 
         <div className="hero-right">
+          <div className="hero-codecard-aura" aria-hidden="true" />
           <CodeCard cardRef={cardRef} />
         </div>
       </div>

@@ -1,24 +1,60 @@
+const handleCardGlow = (event) => {
+  const el = event.currentTarget;
+  const rect = el.getBoundingClientRect();
+  el.style.setProperty("--px", `${event.clientX - rect.left}px`);
+  el.style.setProperty("--py", `${event.clientY - rect.top}px`);
+};
+
 const ProjectCard = ({ project, setCardRef }) => {
   return (
-    <article ref={setCardRef} className="exp-project-card">
+    <article
+      ref={setCardRef}
+      className="exp-project-card glass-card"
+      onPointerMove={handleCardGlow}
+    >
+      {project.bloomColor && (
+        <div
+          className="exp-card-bloom"
+          style={{ background: project.bloomColor }}
+          aria-hidden="true"
+        />
+      )}
       <div
         className="exp-card-strip"
         style={{ background: project.stripGradient }}
         aria-hidden="true"
       />
-      <p className="exp-card-domain">{project.domain}</p>
-      <h4 className="exp-card-name">{project.name}</h4>
-      <p className="exp-card-desc">{project.description}</p>
-      <div className="exp-card-chips">
-        {project.chips.map((chip) => (
-          <span key={chip} className="exp-card-chip">
-            {chip}
-          </span>
-        ))}
+      <div className="project-card-glow" aria-hidden="true" />
+
+      {project.image && (
+        <div className="exp-card-media">
+          <img
+            src={project.image}
+            alt={`${project.name} interface preview`}
+            className="exp-card-img"
+            loading="lazy"
+          />
+          <div className="exp-card-media-overlay" aria-hidden="true" />
+        </div>
+      )}
+
+      <div className="exp-card-body">
+        <div className="exp-card-meta-row">
+          <p className="exp-card-domain">{project.domain}</p>
+          <span className="exp-card-status">Production</span>
+        </div>
+        <h3 className="exp-card-name">{project.name}</h3>
+        <p className="exp-card-desc">{project.description}</p>
+        <div className="exp-card-chips">
+          {project.chips.map((chip) => (
+            <span key={chip} className="exp-card-chip">
+              {chip}
+            </span>
+          ))}
+        </div>
       </div>
     </article>
   );
 };
 
 export default ProjectCard;
-

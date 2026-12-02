@@ -1,180 +1,222 @@
-import { motion, inView } from "framer-motion";
-import { FaCode } from "react-icons/fa";
+import { useCallback, useState } from "react";
+import { AnimatePresence, motion as Motion, useReducedMotion } from "framer-motion";
+import {
+  FaCode,
+  FaExternalLinkAlt,
+  FaGithub,
+  FaTerminal,
+} from "react-icons/fa";
+import {
+  PERSONAL_PROJECTS,
+  PROJECTS_HEADER,
+  SHIPPED_PROJECTS,
+} from "../data/projectsData";
+import ProjectGallery from "./ProjectGallery";
+import "../styles/projects.css";
 
-const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6 },
-};
+const EASE = [0.22, 1, 0.36, 1];
 
-const staggerContainer = {
-  animate: {
-    transition: {
-      staggerChildren: 0.1,
-    },
+const FILTERS = [
+  {
+    id: "all",
+    label: "All Projects",
+    count: SHIPPED_PROJECTS.length + PERSONAL_PROJECTS.length,
   },
+  {
+    id: "shipped",
+    label: "Shipped @ Design-Pods",
+    count: SHIPPED_PROJECTS.length,
+  },
+  {
+    id: "personal",
+    label: "Personal Builds",
+    count: PERSONAL_PROJECTS.length,
+  },
+];
+
+const handleCardGlow = (event) => {
+  const el = event.currentTarget;
+  const rect = el.getBoundingClientRect();
+  el.style.setProperty("--px", `${event.clientX - rect.left}px`);
+  el.style.setProperty("--py", `${event.clientY - rect.top}px`);
 };
 
 const Projects = () => {
+  const [filter, setFilter] = useState("all");
+  const prefersReduced = useReducedMotion();
+
+  const showShipped = filter === "all" || filter === "shipped";
+  const showPersonal = filter === "all" || filter === "personal";
+
+  const onFilterChange = useCallback((next) => {
+    setFilter(next);
+  }, []);
+
   return (
-    <motion.section
+    <section
       id="projects"
-      className="projects"
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
+      className="projects-section"
+      aria-labelledby="projects-heading"
     >
-      <motion.h2
-        initial={{ opacity: 0, y: 20 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.6 }}
-        whileHover={{ scale: 1.05 }}
-      >
-        My Projects
-      </motion.h2>
+      <div className="section-blueprint" aria-hidden="true" />
+      <div className="ambient-orb proj-orb-a ambient-orb-drift-a" aria-hidden="true" />
+      <div className="ambient-orb proj-orb-b ambient-orb-drift-b" aria-hidden="true" />
+      <div className="projects-ambient" aria-hidden="true" />
 
-      <motion.div
-        className="project-grid"
-        variants={staggerContainer}
-        initial="initial"
-        whileInView="animate"
-        viewport={{ once: true }}
-      >
-        {/* CRUD App */}
-        <motion.div
-          className="project-card"
-          variants={fadeInUp}
-          whileHover={{ y: -10, transition: { duration: 0.2 } }}
+      {/* Section Intro + Filter Bar */}
+      <div className="projects-header-wrap">
+        <Motion.header
+          className="projects-header"
+          initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5, ease: EASE }}
         >
-          <motion.div
-            className="project-image"
-            style={{ backgroundImage: "url('/projects/crud.png')" }}
-            whileHover={{ scale: 1.05, transition: { duration: 0.2 } }}
-          />
-          <h3>CRUD Master</h3>
-          <p>
-            CRUD Master is a sleek web app for adding, editing, and deleting
-            products with image support, price management, and dark mode. Built
-            to practice CRUD operations with clean and responsive design.
-          </p>
-          <div className="project-tech">
-            <span>React.js</span>
-            <span>MongoDB</span>
-            <span>Express</span>
-            <span>TailwindCSS</span>
+          <div>
+            <p className="projects-eyebrow">
+              <FaTerminal aria-hidden="true" />
+              <span>{PROJECTS_HEADER.eyebrow}</span>
+            </p>
+            <h2 id="projects-heading" className="projects-title">
+              {PROJECTS_HEADER.title}
+            </h2>
+            <p className="projects-subtitle">{PROJECTS_HEADER.subtitle}</p>
           </div>
-          <div className="project-links">
-            <a
-              href="https://crash-course-1.onrender.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-link"
-            >
-              Live Demo
-            </a>
-            <a
-              href="https://github.com/harith2255/crash-course.git"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-link"
-            >
-              Github
-            </a>
-          </div>
-        </motion.div>
 
-        {/* Resume Builder */}
-        <motion.div
-          className="project-card"
-          variants={fadeInUp}
-          whileHover={{ y: -10, transition: { duration: 0.2 } }}
-        >
-          <motion.div
-            className="project-image"
-            style={{ backgroundImage: "url('/projects/resume-builder.png')" }}
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.2 }}
-          />
-          <h3>Resume Builder</h3>
-          <p>
-            Resume Builder – A powerful tool to create professional,
-            ATS-friendly resumes with ease. It offers live preview, customizable
-            templates, quick downloads, and many more features to help you build
-            a standout CV effortlessly.
-          </p>
-          <div className="project-tech">
-            <span>React</span>
-            <span>Express</span>
-            <span>MongoDB</span>
+          <div
+            className="projects-filter-bar glass-surface"
+            role="tablist"
+            aria-label="Filter projects"
+          >
+            {FILTERS.map((tab) => {
+              const isActive = filter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`projects-filter-btn ${isActive ? "is-active" : ""}`}
+                  onClick={() => onFilterChange(tab.id)}
+                >
+                  {isActive && (
+                    <Motion.span
+                      className="projects-filter-bg"
+                      layoutId="projects-filter-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                  <span className="projects-filter-label">
+                    {tab.label}
+                    <span className="projects-filter-count">{tab.count}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          <div className="project-links">
-            <a
-              href="https://resume-builder-frontend-po2y.onrender.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-link"
-            >
-              Live Demo
-            </a>
-            <a
-              href="https://github.com/harith2255/resume-builder.git"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-link"
-            >
-              GitHub
-            </a>
-          </div>
-        </motion.div>
+        </Motion.header>
+      </div>
 
-        {/* Twitter Clone */}
-        <motion.div
-          className="project-card"
-          variants={fadeInUp}
-          whileHover={{ y: -10, transition: { duration: 0.2 } }}
-        >
-          <motion.div
-            className="project-image"
-            style={{ backgroundImage: "url('/projects/twitter-clone.png')" }}
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.2 }}
-          />
-          <h3>X Clone</h3>
-          <p>
-            X-Clone is a lightweight, customizable Twitter clone that allows
-            users to post tweets, follow others, and engage in real-time
-            conversations. It features a clean and responsive interface with
-            essential social media functionalities, designed for quick
-            deployment and easy scalability.
-          </p>
-          <div className="project-tech">
-            <span>React</span>
-            <span>MongoDB</span>
-            <span>Express</span>
-            <span>TailwindCSS</span>
-          </div>
-          <div className="project-links">
-            <a
-              href="https://x-clone-ojov.onrender.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-link"
-            >
-              Live Demo
-            </a>
-            <a
-              href="https://github.com/harith2255/twitter-clone.git"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-link"
-            >
-              GitHub
-            </a>
-          </div>
-        </motion.div>
-      </motion.div>
-    </motion.section>
+      {/* Exact Previous Pinned Sideways Horizontal Scroll Gallery for Shipped Projects */}
+      {showShipped && <ProjectGallery />}
+
+      {/* Personal Full-Stack Builds */}
+      <AnimatePresence mode="wait">
+        {showPersonal && (
+          <Motion.div
+            key="personal-builds"
+            className="projects-personal-wrap"
+            initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.35, ease: EASE }}
+          >
+            <div className="projects-band-header">
+              <span className="projects-band-cmd">
+                <FaCode aria-hidden="true" />
+                <span>
+                  <span className="projects-cmd-prompt">$</span> personal.builds
+                </span>
+              </span>
+              <span className="projects-band-meta">
+                {PERSONAL_PROJECTS.length} full-stack apps
+              </span>
+            </div>
+
+            <div className="personal-projects-grid">
+              {PERSONAL_PROJECTS.map((project, index) => (
+                <Motion.article
+                  key={project.id}
+                  className="personal-card glass-card"
+                  initial={prefersReduced ? false : { opacity: 0, y: 22 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: prefersReduced ? 0 : index * 0.08,
+                    ease: EASE,
+                  }}
+                  whileHover={prefersReduced ? undefined : { y: -6 }}
+                  onPointerMove={handleCardGlow}
+                >
+                  <div
+                    className="shipped-card-strip"
+                    style={{ background: project.stripGradient }}
+                    aria-hidden="true"
+                  />
+                  <div className="project-card-glow" aria-hidden="true" />
+
+                  <div className="personal-card-media">
+                    <img
+                      src={project.image}
+                      alt={`${project.name} preview`}
+                      className="personal-card-img"
+                      loading="lazy"
+                    />
+                    <div className="personal-card-sheen" aria-hidden="true" />
+                  </div>
+
+                  <div className="personal-card-body">
+                    <p className="personal-card-category">{project.category}</p>
+                    <h3 className="personal-card-name">{project.name}</h3>
+                    <p className="personal-card-desc">{project.description}</p>
+
+                    <div className="personal-card-tech">
+                      {project.tech.map((item) => (
+                        <span key={item} className="personal-tech-chip">
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="personal-card-actions">
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-action-btn is-primary"
+                      >
+                        <span>Live Demo</span>
+                        <FaExternalLinkAlt aria-hidden="true" />
+                      </a>
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-action-btn"
+                      >
+                        <FaGithub aria-hidden="true" />
+                        <span>GitHub</span>
+                      </a>
+                    </div>
+                  </div>
+                </Motion.article>
+              ))}
+            </div>
+          </Motion.div>
+        )}
+      </AnimatePresence>
+    </section>
   );
 };
 

@@ -31,6 +31,10 @@
   opacity: 1;
 }
 
+section[id] {
+  scroll-margin-top: 44px;
+}
+
 /* Editor-style NavTabs */
 
 .editor-nav {
@@ -107,6 +111,7 @@
 /* Hero Section */
 
 .hero {
+  z-index: 2;
   --mx: -999px;
   --my: -999px;
   min-height: 100vh;
@@ -919,6 +924,10 @@
 /* Skills & Stack Section */
 
 .skills-section {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  overflow-x: clip;
   background: #080a14;
   color: #eceafe;
   border-top: 1px solid #22264a;
@@ -1644,64 +1653,6 @@
   position: relative;
   z-index: 2;
 }
-/* technologies */
-.technologies-section {
-  padding: 4rem 2rem;
-  background: #0f172a;
-  min-height: 10vh;
-}
-
-.container {
-  max-width: 900px;
-  margin: 0 auto;
-}
-.section-title {
-  font-size: 2.5rem;
-  margin-bottom: 2rem;
-  font-weight: 700;
-  color: #f4ebeb;
-  text-align: center;
-}
-
-.tech-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  justify-content: center;
-}
-.tech-box {
-  background: rgba(15, 26, 44, 0.8);
-  width: 100px;
-  height: 100px;
-  border-radius: 20px;
-  box-shadow: 0 4px 12px rgba(124, 58, 173, 0.4);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: default;
-  transition: box-shadow 0.3s ease;
-  user-select: none;
-}
-.tech-box:hover {
-  box-shadow: 0 4px 10px rgba(124, 58, 173, 0.8);
-}
-.icon {
-  font-size: 3rem;
-  margin-top: 10px;
-}
-
-@media (max-width: 600px) {
-  .tech-box {
-    width: 100px;
-    height: 100px;
-    font-size: 0.9rem;
-  }
-  .icon {
-    font-size: 2.5rem;
-  }
-}
-
 /* projects section */
 .projects {
   padding: 6rem 5%;

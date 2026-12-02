@@ -1,0 +1,206 @@
+/* Shared Ambient Background Layers, Blueprint Grids & Lighting Utilities */
+
+.section-blueprint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(
+    rgba(236, 234, 254, 0.14) 1px,
+    transparent 1px
+  );
+  background-size: 28px 28px;
+  opacity: 0.22;
+  -webkit-mask-image: radial-gradient(
+    ellipse 78% 72% at 50% 45%,
+    #000 0%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 78% 72% at 50% 45%,
+    #000 0%,
+    transparent 100%
+  );
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(110px);
+  will-change: transform;
+}
+
+.ambient-orb-drift-a {
+  animation: ambientDriftA 22s ease-in-out infinite alternate;
+}
+
+.ambient-orb-drift-b {
+  animation: ambientDriftB 26s ease-in-out infinite alternate;
+}
+
+@keyframes ambientDriftA {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(36px, -28px, 0) scale(1.08);
+  }
+}
+
+@keyframes ambientDriftB {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-32px, 26px, 0) scale(0.94);
+  }
+}
+
+/* Crisp gradient section divider */
+.experience-section::before,
+.projects-section::before,
+.skills-section::before,
+.education-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(139, 124, 255, 0.42) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Navbar Scroll Progress Hairline */
+.nav-scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: transparent;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.nav-scroll-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #8b7cff 0%, #38bdf8 60%, #4ade80 100%);
+  transform-origin: left;
+  transform: scaleX(0);
+  will-change: transform;
+  box-shadow: 0 0 10px rgba(139, 124, 255, 0.65);
+}
+
+/* Hero Parallax Orbs & CodeCard Halo */
+.hero {
+  --hero-py: 0px;
+}
+
+.hero-orb-a {
+  width: 480px;
+  height: 480px;
+  top: -80px;
+  left: -120px;
+  background: rgba(139, 124, 255, 0.14);
+}
+
+.hero-orb-b {
+  width: 420px;
+  height: 420px;
+  bottom: -90px;
+  right: -80px;
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.hero-dot-grid {
+  transform: translate3d(0, var(--hero-py), 0);
+  will-change: transform;
+}
+
+.hero-right {
+  position: relative;
+}
+
+.hero-codecard-aura {
+  position: absolute;
+  inset: -14%;
+  border-radius: 28px;
+  background: radial-gradient(
+    circle at 55% 45%,
+    rgba(139, 124, 255, 0.18),
+    rgba(56, 189, 248, 0.08) 45%,
+    transparent 72%
+  );
+  filter: blur(42px);
+  pointer-events: none;
+  transform: translate3d(0, calc(var(--hero-py) * 0.45), 0);
+}
+
+/* Skills Layer-Tracked Ambient Lighting */
+.skills-container {
+  position: relative;
+  z-index: 1;
+}
+
+.skills-active-aura {
+  width: 520px;
+  height: 520px;
+  top: 20%;
+  left: 34%;
+  background: rgba(139, 124, 255, 0.13);
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 500ms ease;
+}
+
+.skills-section[data-active-layer="frontend"] .skills-active-aura {
+  transform: translate3d(-24%, 0, 0);
+}
+
+.skills-section[data-active-layer="cloud"] .skills-active-aura {
+  transform: translate3d(18%, -10%, 0);
+  background: rgba(255, 153, 0, 0.12);
+}
+
+.skills-section[data-active-layer="backend"] .skills-active-aura {
+  transform: translate3d(8%, 6%, 0);
+}
+
+.skills-section[data-active-layer="database"] .skills-active-aura {
+  transform: translate3d(28%, 6%, 0);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.skills-section[data-active-layer="tools"] .skills-active-aura {
+  transform: translate3d(0, 26%, 0);
+  background: rgba(74, 222, 128, 0.11);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb-drift-a,
+  .ambient-orb-drift-b {
+    animation: none;
+  }
+
+  .hero-dot-grid,
+  .hero-codecard-aura {
+    transform: none;
+  }
+
+  .skills-active-aura {
+    transition: none;
+  }
+
+  .nav-scroll-progress-fill {
+    display: none;
+  }
+}

@@ -1,16 +1,36 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRafScroll } from "../hooks/useRafScroll";
 
 const TABS = [
   { id: "home", label: "home.tsx", href: "#home" },
   { id: "experience", label: "experience.tsx", href: "#experience" },
+  { id: "projects", label: "projects.tsx", href: "#projects" },
   { id: "skills", label: "skills.tsx", href: "#skills" },
   { id: "education", label: "education.tsx", href: "#education" },
-  { id: "projects", label: "projects.tsx", href: "#projects" },
   { id: "contact", label: "contact.tsx", href: "#contact" },
 ];
 
 const NavTabs = () => {
-  const [activeId, setActiveId] = useState("home");
+  const progressFillRef = useRef(null);
+  const [activeId, setActiveId] = useState(() => {
+    if (typeof window !== "undefined" && window.location.hash) {
+      const hashId = window.location.hash.slice(1);
+      if (TABS.some((tab) => tab.id === hashId)) return hashId;
+    }
+    return "home";
+  });
+
+  const updateScrollProgress = useCallback(() => {
+    const fillEl = progressFillRef.current;
+    if (!fillEl) return;
+
+    const maxScroll =
+      document.documentElement.scrollHeight - window.innerHeight;
+    const p = maxScroll > 0 ? Math.max(0, Math.min(1, window.scrollY / maxScroll)) : 0;
+    fillEl.style.transform = `scaleX(${p.toFixed(4)})`;
+  }, []);
+
+  useRafScroll(updateScrollProgress);
 
   useEffect(() => {
     let rafId = null;
@@ -26,7 +46,7 @@ const NavTabs = () => {
         return;
       }
 
-      const threshold = window.innerHeight * 0.4;
+      const threshold = Math.max(96, window.innerHeight * 0.4);
       let current = TABS[0].id;
 
       for (const tab of TABS) {
@@ -46,14 +66,27 @@ const NavTabs = () => {
       rafId = window.requestAnimationFrame(updateActiveTab);
     };
 
+    const handleHashChange = () => {
+      const hashId = window.location.hash.slice(1);
+      if (TABS.some((tab) => tab.id === hashId)) {
+        setActiveId(hashId);
+      }
+      window.requestAnimationFrame(updateActiveTab);
+    };
+
     updateActiveTab();
+    const initialSyncTimer = window.setTimeout(updateActiveTab, 120);
+
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
+    window.addEventListener("hashchange", handleHashChange);
 
     return () => {
+      window.clearTimeout(initialSyncTimer);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
+      window.removeEventListener("hashchange", handleHashChange);
     };
   }, []);
 
@@ -79,9 +112,11 @@ const NavTabs = () => {
           );
         })}
       </div>
+      <div className="nav-scroll-progress" aria-hidden="true">
+        <div ref={progressFillRef} className="nav-scroll-progress-fill" />
+      </div>
     </nav>
   );
 };
 
 export default NavTabs;
-

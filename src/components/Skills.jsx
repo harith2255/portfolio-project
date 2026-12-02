@@ -33,8 +33,14 @@ const Skills = () => {
   const isAll = activeLayer === "all";
 
   return (
-    <section id="skills" className="skills-section">
+    <section
+      id="skills"
+      className="skills-section"
+      data-active-layer={activeLayer}
+    >
       <DeviconSprite />
+      <div className="section-blueprint" aria-hidden="true" />
+      <div className="ambient-orb skills-active-aura" aria-hidden="true" />
 
       <div className="skills-container">
         <div ref={pinRef} className="skills-pin">
@@ -161,4 +167,3 @@ const Skills = () => {
 };
 
 export default Skills;
-

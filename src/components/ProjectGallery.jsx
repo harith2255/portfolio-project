@@ -8,6 +8,7 @@ const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 const ProjectGallery = () => {
   const pinRef = useRef(null);
   const trackRef = useRef(null);
+  const parallaxRef = useRef(null);
   const progressRef = useRef(null);
   const counterRef = useRef(null);
   const cardRefs = useRef([]);
@@ -16,6 +17,7 @@ const ProjectGallery = () => {
   const updateGallery = useCallback(() => {
     const pinEl = pinRef.current;
     const trackEl = trackRef.current;
+    const parallaxEl = parallaxRef.current;
     const progressEl = progressRef.current;
     const counterEl = counterRef.current;
     const cards = cardRefs.current.filter(Boolean);
@@ -29,6 +31,7 @@ const ProjectGallery = () => {
 
     if (reduced) {
       trackEl.style.transform = "";
+      if (parallaxEl) parallaxEl.style.transform = "";
       if (progressEl) progressEl.style.transform = "";
       cards.forEach((card) => card.style.setProperty("--k", "1"));
       if (counterEl) {
@@ -53,9 +56,14 @@ const ProjectGallery = () => {
         viewportWidth
     );
 
-    trackEl.style.transform = `translate3d(${(-q * maxShift).toFixed(
-      2
-    )}px, 0, 0)`;
+    const shift = -q * maxShift;
+    trackEl.style.transform = `translate3d(${shift.toFixed(2)}px, 0, 0)`;
+
+    if (parallaxEl) {
+      parallaxEl.style.transform = `translate3d(${(shift * 0.22).toFixed(
+        2
+      )}px, 0, 0)`;
+    }
 
     if (progressEl) {
       progressEl.style.transform = `scaleX(${q.toFixed(4)})`;
@@ -87,8 +95,14 @@ const ProjectGallery = () => {
   useRafScroll(updateGallery);
 
   return (
-    <div ref={pinRef} className="gallery-pin">
+    <div id="shipped-projects" ref={pinRef} className="gallery-pin">
       <div className="gallery-stick">
+        <div
+          ref={parallaxRef}
+          className="gallery-parallax-grid"
+          aria-hidden="true"
+        />
+
         <div className="gallery-header">
           <p className="gallery-command">
             <span className="gallery-prompt" aria-hidden="true">
@@ -127,4 +141,3 @@ const ProjectGallery = () => {
 };
 
 export default ProjectGallery;
-

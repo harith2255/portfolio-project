@@ -8,8 +8,8 @@ function prefersReducedMotion() {
 }
 
 /**
- * Manages one-time stage entrance (IntersectionObserver) and scroll-stepped
- * active layer selection (rAF-throttled, only updating React state on change).
+ * Manages one-time stage entrance (IntersectionObserver + scroll fallback)
+ * and scroll-stepped active layer selection (rAF-throttled).
  */
 export function useLayerStepper({
   pinRef,
@@ -20,12 +20,18 @@ export function useLayerStepper({
 }) {
   const [hasEntered, setHasEntered] = useState(() => prefersReducedMotion());
   const [activeLayer, setActiveLayer] = useState("all");
+  const hasEnteredRef = useRef(hasEntered);
   const activeLayerRef = useRef("all");
 
   useEffect(() => {
-    if (hasEntered) return undefined;
+    if (hasEntered) {
+      hasEnteredRef.current = true;
+      return undefined;
+    }
+
     const stickEl = stickRef.current;
     if (!stickEl || typeof IntersectionObserver === "undefined") {
+      hasEnteredRef.current = true;
       setHasEntered(true);
       return undefined;
     }
@@ -34,12 +40,13 @@ export function useLayerStepper({
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
+            hasEnteredRef.current = true;
             setHasEntered(true);
             observer.unobserve(entry.target);
           }
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.01, rootMargin: "120px 0px" }
     );
 
     observer.observe(stickEl);
@@ -52,6 +59,13 @@ export function useLayerStepper({
     const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     let rafId = null;
 
+    const markEntered = () => {
+      if (!hasEnteredRef.current) {
+        hasEnteredRef.current = true;
+        setHasEntered(true);
+      }
+    };
+
     const setLayerIfChanged = (next) => {
       if (activeLayerRef.current !== next) {
         activeLayerRef.current = next;
@@ -63,11 +77,20 @@ export function useLayerStepper({
       rafId = null;
 
       if (motionMq.matches) {
+        markEntered();
         if (progressFillRef.current) {
           progressFillRef.current.style.transform = "scaleX(0)";
         }
         setLayerIfChanged("all");
         return;
+      }
+
+      const pinEl = pinRef.current;
+      if (pinEl) {
+        const rect = pinEl.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
+          markEntered();
+        }
       }
 
       if (window.innerWidth < 900) {
@@ -96,7 +119,6 @@ export function useLayerStepper({
         return;
       }
 
-      const pinEl = pinRef.current;
       if (!pinEl) return;
 
       const pinRect = pinEl.getBoundingClientRect();
@@ -134,4 +156,3 @@ export function useLayerStepper({
 
   return { hasEntered, activeLayer };
 }
-
