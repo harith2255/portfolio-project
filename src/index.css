@@ -6,19 +6,22 @@
   line-height: 1.5;
   font-weight: 400;
   color-scheme: dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  color: #eceafe;
+  background-color: #080a14;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-html,
+html {
+  overflow-x: clip;
+  overflow-y: scroll;
+}
+
 body {
   min-height: 100vh;
-  overflow-x: hidden;
-  overflow-y: scroll;
+  overflow-x: clip;
 }
 
 /* Selection color */

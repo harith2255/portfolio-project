@@ -1,166 +1,196 @@
-import { motion, rgba } from "framer-motion";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
-const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6 },
-};
+import { useCallback, useEffect, useRef } from "react";
+import CodeCard from "./CodeCard";
 
-const staggerContainer = {
-  animate: {
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
+const NAME_CHARS = "Harith K P".split("");
+
+const SOCIAL_LINKS = [
+  { label: "github", href: "https://github.com/harith2255" },
+  { label: "linkedin", href: "https://www.linkedin.com/in/harith-kp" },
+  { label: "instagram", href: "https://www.instagram.com/__hxrithh__" },
+];
+
 const Hero = () => {
+  const heroRef = useRef(null);
+  const cardRef = useRef(null);
+  const primaryBtnRef = useRef(null);
+  const effectsEnabledRef = useRef(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+
+    const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pointerMq = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+    const syncCapabilities = () => {
+      effectsEnabledRef.current = !motionMq.matches && pointerMq.matches;
+      if (!effectsEnabledRef.current && heroRef.current) {
+        heroRef.current.style.removeProperty("--mx");
+        heroRef.current.style.removeProperty("--my");
+      }
+      if (!effectsEnabledRef.current && cardRef.current) {
+        cardRef.current.style.transform = "";
+      }
+      if (!effectsEnabledRef.current && primaryBtnRef.current) {
+        primaryBtnRef.current.style.setProperty("--btn-tx", "0px");
+        primaryBtnRef.current.style.setProperty("--btn-ty", "0px");
+      }
+    };
+
+    syncCapabilities();
+    motionMq.addEventListener("change", syncCapabilities);
+    pointerMq.addEventListener("change", syncCapabilities);
+
+    return () => {
+      motionMq.removeEventListener("change", syncCapabilities);
+      pointerMq.removeEventListener("change", syncCapabilities);
+    };
+  }, []);
+
+  const handleHeroPointerMove = useCallback((e) => {
+    if (!effectsEnabledRef.current || e.pointerType !== "mouse") return;
+    const heroEl = heroRef.current;
+    if (!heroEl) return;
+
+    const rect = heroEl.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    heroEl.style.setProperty("--mx", `${x}px`);
+    heroEl.style.setProperty("--my", `${y}px`);
+
+    const cardEl = cardRef.current;
+    if (cardEl && rect.width > 0 && rect.height > 0) {
+      const nx = (x / rect.width - 0.5) * 2;
+      const ny = (y / rect.height - 0.5) * 2;
+      const rotateY = Math.max(-6, Math.min(6, nx * 6));
+      const rotateX = Math.max(-5, Math.min(5, -ny * 5));
+      cardEl.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(
+        2
+      )}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+    }
+  }, []);
+
+  const handleHeroPointerLeave = useCallback(() => {
+    const heroEl = heroRef.current;
+    if (heroEl) {
+      heroEl.style.setProperty("--mx", "-999px");
+      heroEl.style.setProperty("--my", "-999px");
+    }
+    const cardEl = cardRef.current;
+    if (cardEl) {
+      cardEl.style.transform =
+        "perspective(1100px) rotateX(0deg) rotateY(0deg)";
+    }
+  }, []);
+
+  const handlePrimaryMove = useCallback((e) => {
+    if (!effectsEnabledRef.current || e.pointerType !== "mouse") return;
+    const btn = primaryBtnRef.current;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const dx = e.clientX - (rect.left + rect.width / 2);
+    const dy = e.clientY - (rect.top + rect.height / 2);
+    btn.style.setProperty("--btn-tx", `${(dx * 0.18).toFixed(2)}px`);
+    btn.style.setProperty("--btn-ty", `${(dy * 0.3).toFixed(2)}px`);
+  }, []);
+
+  const handlePrimaryLeave = useCallback(() => {
+    const btn = primaryBtnRef.current;
+    if (!btn) return;
+    btn.style.setProperty("--btn-tx", "0px");
+    btn.style.setProperty("--btn-ty", "0px");
+  }, []);
+
   return (
-    <motion.section
+    <section
       id="home"
+      ref={heroRef}
       className="hero"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.8, delay: 0.2 }}
+      onPointerMove={handleHeroPointerMove}
+      onPointerLeave={handleHeroPointerLeave}
     >
-      {" "}
+      {/* Live cursor-driven background layers */}
+      <div className="hero-spotlight" aria-hidden="true" />
+      <div className="hero-dot-grid" aria-hidden="true" />
+
       <div className="hero-container">
-        <motion.div
-          className="hero-content"
-          variants={staggerContainer}
-          initial="initial"
-          animate="animate"
-        >
-          <motion.div className="hero-badge">
-            <span> Hello,I'm</span>
-          </motion.div>
-          <motion.h1
-            className="glitch"
-            variants={fadeInUp}
-            whileHover={{ scale: 1.02 }}
-          >
-            Harith K P
-          </motion.h1>
-          <motion.h2 className="hero-subtitle" variants={fadeInUp}>
-            MERN Stack Developer
-          </motion.h2>
-          <motion.p className="hero-description" variants={fadeInUp}>
+        <div className="hero-content">
+          <p className="hero-greeting">
+            <span className="hero-greeting-dot" aria-hidden="true">
+              ●
+            </span>
+            <span>Hello, I’m</span>
+          </p>
+
+          <h1 className="hero-name" aria-label="Harith K P">
+            {NAME_CHARS.map((char, index) => (
+              <span key={index} className="hero-char-mask" aria-hidden="true">
+                <span
+                  className="hero-char"
+                  style={{ animationDelay: `${150 + index * 55}ms` }}
+                >
+                  {char === " " ? "\u00A0" : char}
+                </span>
+              </span>
+            ))}
+          </h1>
+
+          <h2 className="hero-subtitle">
+            <span>MERN Stack Developer</span>
+            <span className="hero-role-caret" aria-hidden="true">
+              ▍
+            </span>
+          </h2>
+
+          <p className="hero-description">
             Aspiring MERN Stack Developer skilled in building responsive and
             user-friendly web applications using MongoDB, Express.js, React, and
             Node.js. Eager to apply clean coding practices and problem-solving
             skills to deliver scalable solutions in a collaborative environment.
-          </motion.p>
-          <motion.div className="cta-buttons" variants={staggerContainer}>
-            <motion.a
+          </p>
+
+          <div className="cta-buttons">
+            <a
+              ref={primaryBtnRef}
               href="#projects"
               className="cta-primary"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              onPointerMove={handlePrimaryMove}
+              onPointerLeave={handlePrimaryLeave}
             >
-              {" "}
-              View My Work
-            </motion.a>
-            <motion.a
-              href="#contact"
-              className="cta-secondary"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              {" "}
-              Contact Me
-            </motion.a>
-            {/* Resume Download Button */}
-            <motion.a
+              View my work
+            </a>
+            <a href="#contact" className="cta-secondary">
+              Contact me
+            </a>
+            <a
               href="/Harith-kp-resume.pdf"
               download
-              className="cta-secondary"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              className="cta-secondary cta-resume"
             >
-              <i
-                className="fas fa-download"
-                style={{ marginRight: "0.5rem" }}
-              ></i>
-              Resume
-            </motion.a>
-          </motion.div>
-          <motion.div className="social-links" variants={staggerContainer}>
-            <motion.a href="https://github.com/harith2255" target="_blank">
-              <i className="fab fa-github"></i>
-            </motion.a>
-            <motion.a
-              href="https://www.linkedin.com/in/harith-kp"
-              target="_blank"
-            >
-              <i className="fab fa-linkedin"></i>
-            </motion.a>
-            <motion.a
-              href="https://www.instagram.com/__hxrithh__"
-              target="_blank"
-            >
-              <i className="fab fa-instagram"></i>
-            </motion.a>
-          </motion.div>
-        </motion.div>
-        <motion.div
-          className="hero-image-container"
-          initial={{ opacity: 0, x: 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
-          <div className="code-display">
-            <SyntaxHighlighter
-              language="typescript"
-              customStyle={{
-                margin: 0,
-                padding: "2rem",
-                height: "100%",
-                borderRadius: "20px",
-                background: "rgba(30, 41, 59, 0.8)",
-                backdropFilter: "blur(10px)",
-                marginBottom: 50,
-              }}
-              style={vscDarkPlus}
-            >
-              {`const aboutMe: DeveloperProfile = {
-  codename: "Harith K P",
-  origin: "🌍 India",
-  role: "MERN Stack Developer",
-  stack: {
-    languages: ["JavaScript", "HTML", "CSS"],
-    frameworks: ["React", "Node.js", "Express.js", "TailwindCSS"],
-    databases: ["MongoDB"],
-    tools: ["Git", "Postman", "VS Code"],
-  },
-  traits: [
-    "clean code craftsman",
-    "UI/UX mindful",
-    traits: [
-    "clean code craftsman",
-    "UI/UX mindful",
-    "problem-solver by nature",
-  ],
-    
-  ],
-  missionStatement:
-    "Building full-stack web apps that are functional, and user-focused.",
-  availability: "Available for hire",
-};`}
-            </SyntaxHighlighter>
+              <span>Resume</span>
+              <span className="cta-ext">.pdf</span>
+            </a>
           </div>
-          <motion.div
-            className="floating-card"
-            animate={{ y: [0, -10, 0], rotate: [0, 2, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <div className="card-content">
-              <span className="card-icon">🖥️</span>
-              <span className="card-text"> Currently Working on a Project</span>
-            </div>
-          </motion.div>
-        </motion.div>
+
+          <div className="social-links" aria-label="Social links">
+            {SOCIAL_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div className="hero-right">
+          <CodeCard cardRef={cardRef} />
+        </div>
       </div>
-    </motion.section>
+    </section>
   );
 };
 
