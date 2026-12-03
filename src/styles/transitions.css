@@ -26,18 +26,69 @@
 .hero-card-stage {
   position: relative;
   transform-origin: center center;
+  z-index: 2;
+}
+
+.hero-checkout-conduit {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  top: 66%;
+  width: 2px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-conduit-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 16px rgba(74, 222, 128, 0.85),
+    0 0 28px rgba(139, 124, 255, 0.55);
+  flex-shrink: 0;
+}
+
+.hero-conduit-wire {
+  width: 2px;
+  flex: 1;
+  background: linear-gradient(
+    180deg,
+    #4ade80 0%,
+    #8b7cff 55%,
+    rgba(139, 124, 255, 0.95) 100%
+  );
+  box-shadow: 0 0 16px rgba(139, 124, 255, 0.5);
+  transform-origin: top center;
+}
+
+@media (min-width: 1024px) and (min-height: 700px) {
+  .experience-section {
+    margin-top: -18vh;
+    padding-top: 28px;
+    background: linear-gradient(
+      180deg,
+      rgba(8, 10, 20, 0) 0%,
+      rgba(8, 10, 20, 0.96) 16vh,
+      #080a14 24vh
+    );
+  }
+
+  .experience-section::before {
+    opacity: 0;
+  }
 }
 
 .hero.is-scrubbing .hero-glow-exp,
 .hero.is-scrubbing .hero-card-stage,
 .hero.is-scrubbing .code-card-gitlog,
 .hero.is-scrubbing .code-card-term-strip,
-.hero.is-scrubbing .hero-exp-stage,
-.hero.is-scrubbing .hero-exp-rail-fill,
-.hero.is-scrubbing .hero-exp-head-card,
-.hero.is-scrubbing .hero-exp-stat-tile,
 .hero.is-scrubbing .ambient-orb,
-.hero.is-scrubbing .hero-dot-grid {
+.hero.is-scrubbing .hero-mesh-layer {
   will-change: transform, opacity;
 }
 
@@ -152,132 +203,6 @@
 }
 
 /* Phase 3: Experience Preview Revealed Inside Expanded Card */
-
-.hero-exp-stage {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 5%;
-  background: #080a14;
-  opacity: 0;
-  will-change: opacity;
-}
-
-.hero-exp-inner {
-  width: 100%;
-  max-width: 1180px;
-  display: grid;
-  grid-template-columns: 1.25fr 0.9fr;
-  gap: 40px;
-  align-items: center;
-}
-
-.hero-exp-left {
-  position: relative;
-  padding-left: 36px;
-}
-
-.hero-exp-rail {
-  position: absolute;
-  left: 6px;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  background: #22264a;
-}
-
-.hero-exp-rail-fill {
-  width: 100%;
-  height: 100%;
-  background: #8b7cff;
-  transform-origin: top;
-  transform: scaleY(0);
-  will-change: transform;
-}
-
-.hero-exp-head-card {
-  padding: 24px;
-  border-radius: 16px;
-  border: 1px solid rgba(139, 124, 255, 0.55);
-  background: #11142a;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  will-change: transform, opacity;
-}
-
-.hero-exp-head-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 12px;
-  margin-bottom: 10px;
-}
-
-.hero-exp-branch {
-  padding: 3px 9px;
-  border-radius: 6px;
-  background: rgba(74, 222, 128, 0.12);
-  border: 1px solid rgba(74, 222, 128, 0.35);
-  color: #4ade80;
-}
-
-.hero-exp-date {
-  color: #9b99ba;
-}
-
-.hero-exp-role {
-  font-family: "Inter", sans-serif;
-  font-size: 22px;
-  font-weight: 700;
-  color: #eceafe;
-  margin-bottom: 8px;
-}
-
-.hero-exp-role span {
-  color: #8b7cff;
-  font-weight: 500;
-}
-
-.hero-exp-note {
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: #9b99ba;
-}
-
-.hero-exp-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.hero-exp-stat-tile {
-  padding: 18px 20px;
-  border-radius: 14px;
-  border: 1px solid #22264a;
-  background: #11142a;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  will-change: transform, opacity;
-}
-
-.hero-exp-stat-val {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 28px;
-  font-weight: 500;
-  color: #eceafe;
-}
-
-.hero-exp-stat-label {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 12px;
-  color: #9b99ba;
-}
 
 /* 2) Experience -> Projects "wire -> build -> cards" Bridge */
 
@@ -602,9 +527,9 @@
 
 @media (max-width: 1023px), (max-height: 699px) {
   .hero-glow-exp,
+  .hero-checkout-conduit,
   .code-card-gitlog,
   .code-card-term-strip,
-  .hero-exp-stage,
   .ep-wire-wrap,
   .ep-morph-stage,
   .ep-docked-chip {
@@ -634,9 +559,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-glow-exp,
+  .hero-checkout-conduit,
   .code-card-gitlog,
   .code-card-term-strip,
-  .hero-exp-stage,
   .ep-wire-wrap,
   .ep-morph-stage,
   .ep-docked-chip,

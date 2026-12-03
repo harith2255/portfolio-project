@@ -26,6 +26,7 @@ const ProjectCard = ({ project, setCardRef, setBridgeSlotRef }) => {
           style={{ background: project.stripGradient }}
           aria-hidden="true"
         />
+        <div className="exp-card-border-sheen" aria-hidden="true" />
         <div className="project-card-glow" aria-hidden="true" />
 
         {project.image && (
@@ -38,6 +39,7 @@ const ProjectCard = ({ project, setCardRef, setBridgeSlotRef }) => {
               decoding="async"
             />
             <div className="exp-card-media-overlay" aria-hidden="true" />
+            <div className="exp-card-sheen" aria-hidden="true" />
           </div>
         )}
 

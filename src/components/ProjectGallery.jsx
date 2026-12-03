@@ -111,21 +111,14 @@ const ProjectGallery = ({
       progressEl.style.transform = `scaleX(${q.toFixed(4)})`;
     }
 
-    const viewportCenterX = viewportWidth / 2;
-    let closestIndex = 0;
-    let minDist = Infinity;
+    const targetPos = q * Math.max(0, cards.length - 1);
+    const closestIndex = Math.round(targetPos);
 
     cards.forEach((card, index) => {
-      const rect = card.getBoundingClientRect();
-      const cardCenterX = rect.left + rect.width / 2;
-      const dist = Math.abs(cardCenterX - viewportCenterX);
-      const k = clamp(1 - dist / (viewportWidth * 0.6), 0, 1);
+      const distIdx = Math.abs(index - targetPos);
+      const k = clamp(1 - distIdx * 0.72, 0, 1);
       card.style.setProperty("--k", k.toFixed(4));
-
-      if (dist < minDist) {
-        minDist = dist;
-        closestIndex = index;
-      }
+      card.classList.toggle("is-focused", index === closestIndex);
     });
 
     if (counterEl && lastActiveRef.current !== closestIndex) {

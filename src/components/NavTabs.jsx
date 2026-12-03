@@ -138,6 +138,49 @@ const NavTabs = () => {
 
   const activeTab = TABS.find((t) => t.id === activeId) || TABS[0];
 
+  const handleClickTab = (event, tab) => {
+    event.preventDefault();
+    setActiveId(tab.id);
+    setMenuOpen(false);
+
+    if (typeof window === "undefined") return;
+    if (window.location.hash !== tab.href) {
+      window.history.replaceState(null, "", tab.href);
+    }
+
+    const reduced =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lenis = window.__lenis;
+
+    let targetY = 0;
+    if (tab.id === "contact") {
+      targetY = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+    } else if (tab.id !== "home") {
+      const targetEl = document.getElementById(tab.id);
+      if (targetEl) {
+        const spacer = targetEl.closest(".pin-spacer");
+        const anchor = spacer || targetEl;
+        targetY = Math.max(
+          0,
+          anchor.getBoundingClientRect().top + window.scrollY - 46
+        );
+      }
+    }
+
+    if (lenis && typeof lenis.scrollTo === "function") {
+      lenis.scrollTo(targetY, {
+        immediate: reduced,
+        duration: reduced ? 0 : 1.0,
+      });
+    } else {
+      window.scrollTo({ top: targetY, behavior: reduced ? "auto" : "smooth" });
+    }
+  };
+
   return (
     <nav className="editor-nav" aria-label="Primary navigation">
       {/* Desktop Editor Tabs */}
@@ -151,7 +194,7 @@ const NavTabs = () => {
               role="listitem"
               aria-current={isActive ? "page" : undefined}
               className={`editor-tab ${isActive ? "is-active" : ""}`}
-              onClick={() => setActiveId(tab.id)}
+              onClick={(e) => handleClickTab(e, tab)}
             >
               <span className="editor-tab-chevron" aria-hidden="true">
                 ›
@@ -208,10 +251,7 @@ const NavTabs = () => {
                 style={{ "--mi": idx }}
                 aria-current={isActive ? "page" : undefined}
                 className={`editor-mobile-link ${isActive ? "is-active" : ""}`}
-                onClick={() => {
-                  setActiveId(tab.id);
-                  setMenuOpen(false);
-                }}
+                onClick={(e) => handleClickTab(e, tab)}
               >
                 <span className="editor-mobile-index" aria-hidden="true">
                   {indexLabel}

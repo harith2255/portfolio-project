@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { EXPERIENCE_METRICS } from "../data/experienceData";
 import CodeCard from "./CodeCard";
+import HeroMeshCanvas from "./HeroMeshCanvas";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,6 +18,7 @@ const Hero = () => {
   const heroRef = useRef(null);
   const orbARef = useRef(null);
   const orbBRef = useRef(null);
+  const beamsRef = useRef(null);
   const glowShiftRef = useRef(null);
   const dotGridRef = useRef(null);
 
@@ -31,13 +32,8 @@ const Hero = () => {
   const termStripRef = useRef(null);
   const typedCmdRef = useRef(null);
   const availabilityRef = useRef(null);
-
-  const expStageRef = useRef(null);
-  const expHeadCardRef = useRef(null);
-  const expRailFillRef = useRef(null);
-  const expStatRefs = useRef([]);
-  const expStatNumRefs = useRef([]);
-  const hasCountedRef = useRef(false);
+  const branchWireRef = useRef(null);
+  const branchDotRef = useRef(null);
 
   const effectsEnabledRef = useRef(false);
 
@@ -50,10 +46,6 @@ const Hero = () => {
 
     const syncCapabilities = () => {
       effectsEnabledRef.current = !motionMq.matches && pointerMq.matches;
-      if (!effectsEnabledRef.current && heroRef.current) {
-        heroRef.current.style.removeProperty("--mx");
-        heroRef.current.style.removeProperty("--my");
-      }
       if (!effectsEnabledRef.current && cardRef.current) {
         cardRef.current.style.transform = "";
       }
@@ -73,13 +65,11 @@ const Hero = () => {
     };
   }, []);
 
-  // GSAP ScrollTrigger: 250vh "git checkout" shared-element transition
+  // GSAP ScrollTrigger: crisp 85vh "git checkout" pin with live wire conduit into #experience
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
 
     let cancelled = false;
-    let countRafId = null;
-
     const mm = gsap.matchMedia();
 
     mm.add(
@@ -91,19 +81,16 @@ const Hero = () => {
         if (!heroEl || !cardStageEl || !leftEl) return undefined;
 
         const leftBlocks = Array.from(leftEl.children);
-        const statTiles = expStatRefs.current.filter(Boolean);
 
         // Initial states for transition layers
         gsap.set(gitLogLayerRef.current, { opacity: 0 });
-        gsap.set(termStripRef.current, { opacity: 0, y: 24 });
+        gsap.set(termStripRef.current, { opacity: 0, y: 18 });
         gsap.set(typedCmdRef.current, { clipPath: "inset(0 100% 0 0)" });
-        gsap.set(expStageRef.current, { opacity: 0 });
-        gsap.set(expHeadCardRef.current, { opacity: 0, y: 18, scale: 0.96 });
-        gsap.set(expRailFillRef.current, { scaleY: 0 });
-        gsap.set(statTiles, { opacity: 0, y: 16 });
         gsap.set(glowShiftRef.current, { opacity: 0 });
+        gsap.set(branchWireRef.current, { scaleY: 0, opacity: 0 });
+        gsap.set(branchDotRef.current, { scale: 0, opacity: 0 });
 
-        let cachedDelta = { x: 0, y: 0, scale: 2.5 };
+        let cachedDelta = { x: 0, y: 0 };
 
         const computeDelta = () => {
           const prevTransform = cardStageEl.style.transform;
@@ -112,48 +99,18 @@ const Hero = () => {
           cardStageEl.style.transform = prevTransform;
           cachedDelta = {
             x: window.innerWidth / 2 - (rect.left + rect.width / 2),
-            y: window.innerHeight / 2 - (rect.top + rect.height / 2),
-            scale:
-              Math.max(
-                window.innerWidth / Math.max(1, rect.width),
-                window.innerHeight / Math.max(1, rect.height)
-              ) * 1.15,
+            y: window.innerHeight / 2 - (rect.top + rect.height / 2) - 24,
           };
         };
 
         computeDelta();
 
-        const runOneTimeCountUp = () => {
-          if (hasCountedRef.current) return;
-          hasCountedRef.current = true;
-          const start = performance.now();
-          const duration = 700;
-
-          const tick = (now) => {
-            if (cancelled) return;
-            const t = Math.min(1, (now - start) / duration);
-            const eased = 1 - Math.pow(1 - t, 3);
-            EXPERIENCE_METRICS.forEach((metric, idx) => {
-              const numEl = expStatNumRefs.current[idx];
-              if (numEl) {
-                numEl.textContent = `${Math.round(metric.value * eased)}${
-                  metric.suffix
-                }`;
-              }
-            });
-            if (t < 1) {
-              countRafId = window.requestAnimationFrame(tick);
-            }
-          };
-          countRafId = window.requestAnimationFrame(tick);
-        };
-
         const tl = gsap.timeline({
-          defaults: { ease: "none" },
+          defaults: { ease: "power2.inOut" },
           scrollTrigger: {
             trigger: heroEl,
             start: "top top",
-            end: () => `+=${window.innerHeight * 2.5}`,
+            end: () => `+=${Math.round(window.innerHeight * 0.85)}`,
             pin: true,
             pinSpacing: true,
             scrub: 0.6,
@@ -164,96 +121,63 @@ const Hero = () => {
             onToggle: ({ isActive }) => {
               heroEl.classList.toggle("is-scrubbing", isActive);
             },
-            onUpdate: (self) => {
-              if (self.progress >= 0.72) {
-                runOneTimeCountUp();
-              }
-            },
           },
         });
 
-        // Throughout (0 -> 1): glow colour shift + layered parallax
-        tl.to(glowShiftRef.current, { opacity: 1, duration: 1 }, 0)
-          .to(orbARef.current, { y: -42, duration: 1 }, 0)
-          .to(orbBRef.current, { y: -36, duration: 1 }, 0)
-          .to(dotGridRef.current, { y: -92, duration: 1 }, 0);
+        // Background depth & glow shift across the full transition
+        tl.to(glowShiftRef.current, { opacity: 1, duration: 1, ease: "none" }, 0)
+          .to(orbARef.current, { y: -32, duration: 1, ease: "none" }, 0)
+          .to(orbBRef.current, { y: -24, duration: 1, ease: "none" }, 0)
+          .to(dotGridRef.current, { y: -48, duration: 1, ease: "none" }, 0);
 
-        // Phase 1 (0 -> 0.25): Left text exits with x -60, opacity 0 (no blur);
-        // aboutMe.ts card centers and scales 1 -> 1.08
+        // Phase 1 (0 -> 0.40): Left column softly exits; CodeCard glides cleanly to center
         tl.to(
           leftBlocks,
           {
-            x: -60,
+            x: -40,
             opacity: 0,
             stagger: 0.015,
-            duration: 0.23,
+            duration: 0.3,
           },
           0
         )
-          .to(availabilityRef.current, { opacity: 0, duration: 0.14 }, 0)
+          .to(availabilityRef.current, { opacity: 0, duration: 0.2 }, 0)
           .to(
             cardStageEl,
             {
               x: () => cachedDelta.x,
               y: () => cachedDelta.y,
-              scale: 1.08,
-              duration: 0.25,
+              scale: 1.03,
+              duration: 0.4,
             },
             0
           );
 
-        // Phase 2 (0.25 -> 0.55): Terminal strip slides up, reveals "git checkout experience" via clip-path,
-        // and code lines cross-fade to git-log lines
-        tl.to(termStripRef.current, { y: 0, opacity: 1, duration: 0.07 }, 0.25)
+        // Phase 2 (0.34 -> 0.82): Terminal strip types "git checkout experience" & morphs to commits
+        tl.to(termStripRef.current, { y: 0, opacity: 1, duration: 0.1 }, 0.34)
           .to(
             typedCmdRef.current,
             {
               clipPath: "inset(0 0% 0 0)",
-              duration: 0.16,
+              duration: 0.26,
+              ease: "none",
             },
-            0.28
+            0.38
           )
-          .to(codeLayerRef.current, { opacity: 0, duration: 0.11 }, 0.41)
-          .to(gitLogLayerRef.current, { opacity: 1, duration: 0.11 }, 0.44);
+          .to(codeLayerRef.current, { opacity: 0, duration: 0.14 }, 0.54)
+          .to(gitLogLayerRef.current, { opacity: 1, duration: 0.14 }, 0.58);
 
-        // Phase 3 (0.55 -> 1.0): Card expands to full viewport via transform scale,
-        // HEAD -> main commit card appears, timeline line draws (scaleY 0->1),
-        // and stat tiles stagger in
-        tl.to(
-          cardStageEl,
-          {
-            scale: () => cachedDelta.scale,
-            opacity: 0,
-            duration: 0.34,
-          },
-          0.55
-        )
-          .to(expStageRef.current, { opacity: 1, duration: 0.22 }, 0.6)
+        // Phase 3 (0.70 -> 1.0): Luminous commit conduit drops down out of the card to meet #experience
+        // Card stays crisp and visible so unpin glides directly into #experience with zero blank void
+        tl.to(branchDotRef.current, { scale: 1, opacity: 1, duration: 0.12 }, 0.7)
           .to(
-            expHeadCardRef.current,
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.2,
-            },
-            0.64
-          )
-          .to(expRailFillRef.current, { scaleY: 1, duration: 0.28 }, 0.68)
-          .to(
-            statTiles,
-            {
-              opacity: 1,
-              y: 0,
-              stagger: 0.04,
-              duration: 0.2,
-            },
+            branchWireRef.current,
+            { scaleY: 1, opacity: 1, duration: 0.28, ease: "power2.out" },
             0.72
           );
 
         return () => {
           heroEl.classList.remove("is-scrubbing");
-          if (countRafId !== null) window.cancelAnimationFrame(countRafId);
         };
       }
     );
@@ -266,7 +190,6 @@ const Hero = () => {
 
     return () => {
       cancelled = true;
-      if (countRafId !== null) window.cancelAnimationFrame(countRafId);
       mm.revert();
     };
   }, []);
@@ -274,37 +197,39 @@ const Hero = () => {
   const handleHeroPointerMove = useCallback((e) => {
     if (!effectsEnabledRef.current || e.pointerType !== "mouse") return;
     const heroEl = heroRef.current;
-    if (!heroEl) return;
+    const cardEl = cardRef.current;
+    if (!heroEl || !cardEl) return;
 
     const rect = heroEl.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
+    const nx = (x / rect.width - 0.5) * 2;
+    const ny = (y / rect.height - 0.5) * 2;
+    const rotateY = Math.max(-6, Math.min(6, nx * 6));
+    const rotateX = Math.max(-5, Math.min(5, -ny * 5));
+    cardEl.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(
+      2
+    )}deg) rotateY(${rotateY.toFixed(2)}deg)`;
 
-    heroEl.style.setProperty("--mx", `${x}px`);
-    heroEl.style.setProperty("--my", `${y}px`);
-
-    const cardEl = cardRef.current;
-    if (cardEl && rect.width > 0 && rect.height > 0) {
-      const nx = (x / rect.width - 0.5) * 2;
-      const ny = (y / rect.height - 0.5) * 2;
-      const rotateY = Math.max(-6, Math.min(6, nx * 6));
-      const rotateX = Math.max(-5, Math.min(5, -ny * 5));
-      cardEl.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(
-        2
-      )}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+    const beamsEl = beamsRef.current;
+    if (beamsEl) {
+      beamsEl.style.transform = `translate3d(${(-nx * 18).toFixed(
+        1
+      )}px, ${(-ny * 10).toFixed(1)}px, 0)`;
     }
   }, []);
 
   const handleHeroPointerLeave = useCallback(() => {
-    const heroEl = heroRef.current;
-    if (heroEl) {
-      heroEl.style.setProperty("--mx", "-999px");
-      heroEl.style.setProperty("--my", "-999px");
-    }
     const cardEl = cardRef.current;
     if (cardEl) {
       cardEl.style.transform =
         "perspective(1100px) rotateX(0deg) rotateY(0deg)";
+    }
+    const beamsEl = beamsRef.current;
+    if (beamsEl) {
+      beamsEl.style.transform = "translate3d(0px, 0px, 0)";
     }
   }, []);
 
@@ -346,8 +271,14 @@ const Hero = () => {
         aria-hidden="true"
       />
       <div ref={glowShiftRef} className="hero-glow-exp" aria-hidden="true" />
-      <div className="hero-spotlight" aria-hidden="true" />
-      <div ref={dotGridRef} className="hero-dot-grid" aria-hidden="true" />
+      <div className="hero-horizon-grid" aria-hidden="true">
+        <div className="hero-horizon-plane" />
+      </div>
+      <div ref={beamsRef} className="hero-studio-beams" aria-hidden="true">
+        <div className="hero-beam hero-beam-a" />
+        <div className="hero-beam hero-beam-b" />
+      </div>
+      <HeroMeshCanvas ref={dotGridRef} />
 
       <div className="hero-container">
         <div ref={leftColRef} className="hero-content">
@@ -435,50 +366,10 @@ applications. Hands-on with double-entry accounting, payroll compliance, multi-s
         </div>
       </div>
 
-      {/* Phase 3 Experience Stage Revealed Inside Expanded Card (55–100%) */}
-      <div ref={expStageRef} className="hero-exp-stage" aria-hidden="true">
-        <div className="hero-exp-inner">
-          <div className="hero-exp-left">
-            <div className="hero-exp-rail">
-              <div ref={expRailFillRef} className="hero-exp-rail-fill" />
-            </div>
-            <div ref={expHeadCardRef} className="hero-exp-head-card">
-              <div className="hero-exp-head-meta">
-                <span className="hero-exp-branch">HEAD → main</span>
-                <span className="hero-exp-date">Nov 2025 – Present</span>
-              </div>
-              <p className="hero-exp-role">
-                Full Stack Developer <span>@ Design-Pods</span>
-              </p>
-              <p className="hero-exp-note">
-                Building &amp; auditing production ERP, HRM and CRM platforms
-                across the GCC and India.
-              </p>
-            </div>
-          </div>
-
-          <div className="hero-exp-stats">
-            {EXPERIENCE_METRICS.map((metric, idx) => (
-              <div
-                key={metric.label}
-                ref={(el) => {
-                  expStatRefs.current[idx] = el;
-                }}
-                className="hero-exp-stat-tile"
-              >
-                <span
-                  ref={(el) => {
-                    expStatNumRefs.current[idx] = el;
-                  }}
-                  className="hero-exp-stat-val"
-                >
-                  0{metric.suffix}
-                </span>
-                <span className="hero-exp-stat-label">{metric.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+      {/* Commit-rail conduit visually bridging Hero checkout directly into #experience */}
+      <div className="hero-checkout-conduit" aria-hidden="true">
+        <span ref={branchDotRef} className="hero-conduit-dot" />
+        <div ref={branchWireRef} className="hero-conduit-wire" />
       </div>
     </section>
   );

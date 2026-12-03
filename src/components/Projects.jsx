@@ -75,7 +75,6 @@ const Projects = () => {
           { x: 240, y: 140 },
         ];
         let cachedMaxShift = 0;
-        let cachedCardOffsets = [];
         let lastClosestIdx = -1;
 
         const computeGeometry = () => {
@@ -102,9 +101,6 @@ const Projects = () => {
               0,
               last.offsetLeft + last.offsetWidth + first.offsetLeft - vw
             );
-            cachedCardOffsets = gCards.map(
-              (c) => c.offsetLeft + c.offsetWidth / 2
-            );
           }
         };
 
@@ -113,21 +109,14 @@ const Projects = () => {
         const updateGalleryFocus = (q) => {
           const gCards = galleryCardRefs.current.filter(Boolean);
           if (gCards.length === 0) return;
-          const vw = window.innerWidth;
-          const shift = -q * cachedMaxShift;
-          const vpCenter = vw / 2;
-          let closest = 0;
-          let minDist = Infinity;
+          const targetPos = q * Math.max(0, gCards.length - 1);
+          const closest = Math.round(targetPos);
 
-          cachedCardOffsets.forEach((centerOffset, idx) => {
-            const cardCenterX = centerOffset + shift;
-            const dist = Math.abs(cardCenterX - vpCenter);
-            const k = Math.max(0, Math.min(1, 1 - dist / (vw * 0.6)));
-            gCards[idx].style.setProperty("--k", k.toFixed(4));
-            if (dist < minDist) {
-              minDist = dist;
-              closest = idx;
-            }
+          gCards.forEach((card, idx) => {
+            const distIdx = Math.abs(idx - targetPos);
+            const k = Math.max(0, Math.min(1, 1 - distIdx * 0.72));
+            card.style.setProperty("--k", k.toFixed(4));
+            card.classList.toggle("is-focused", idx === closest);
           });
 
           if (counterRef.current && lastClosestIdx !== closest) {

@@ -83,13 +83,15 @@
 
 .glass-card {
   background: linear-gradient(
-    145deg,
-    rgba(20, 24, 50, 0.92) 0%,
-    rgba(12, 15, 34, 0.88) 100%
+    155deg,
+    rgba(28, 34, 68, 0.94) 0%,
+    rgba(16, 20, 44, 0.92) 52%,
+    rgba(11, 14, 32, 0.95) 100%
   );
   box-shadow:
-    inset 0 1px 0 rgba(236, 234, 254, 0.1),
-    0 16px 40px rgba(4, 6, 16, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 28px rgba(139, 124, 255, 0.06),
+    0 18px 44px rgba(4, 6, 16, 0.55);
 }
 
 .projects-filter-bar {
@@ -199,24 +201,34 @@
   width: min(440px, 82vw);
   flex: 0 0 auto;
   position: relative;
-  border: 1px solid rgba(139, 124, 255, 0.22);
+  border: 1px solid rgba(139, 124, 255, 0.28);
   border-radius: 18px;
   padding: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   --k: 1;
-  transform: scale(calc(0.9 + 0.1 * var(--k)));
-  opacity: calc(0.35 + 0.65 * var(--k));
-  will-change: transform, opacity;
+  transform: scale(calc(0.96 + 0.04 * var(--k)));
+  opacity: calc(0.76 + 0.24 * var(--k));
   transition: border-color 280ms ease, box-shadow 280ms ease;
 }
 
-.projects-section .exp-project-card:hover {
+.projects-section .exp-project-card.is-focused {
   border-color: rgba(139, 124, 255, 0.58);
   box-shadow:
-    inset 0 1px 0 rgba(236, 234, 254, 0.16),
-    0 24px 54px rgba(4, 6, 16, 0.6);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 34px rgba(139, 124, 255, 0.1),
+    0 20px 54px rgba(4, 6, 18, 0.65),
+    0 0 32px rgba(139, 124, 255, 0.16);
+}
+
+.projects-section .exp-project-card:hover {
+  border-color: rgba(167, 139, 250, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 0 38px rgba(139, 124, 255, 0.12),
+    0 24px 60px rgba(4, 6, 18, 0.72),
+    0 0 40px rgba(139, 124, 255, 0.22);
 }
 
 .projects-section .exp-card-strip {
@@ -224,8 +236,34 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  z-index: 3;
+  height: 4px;
+  z-index: 4;
+  box-shadow: 0 2px 16px rgba(139, 124, 255, 0.35);
+}
+
+.exp-card-border-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--px, -300px) var(--py, -300px),
+    rgba(236, 234, 254, 0.85),
+    rgba(139, 124, 255, 0.45) 45%,
+    transparent 74%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+  transition: opacity 240ms ease;
+}
+
+.exp-project-card:hover .exp-card-border-sheen {
+  opacity: 1;
 }
 
 .exp-card-media {
@@ -233,8 +271,8 @@
   width: 100%;
   height: 196px;
   overflow: hidden;
-  border-bottom: 1px solid rgba(139, 124, 255, 0.16);
-  background: #080a14;
+  border-bottom: 1px solid rgba(139, 124, 255, 0.24);
+  background: #0b0e1e;
 }
 
 .exp-card-img {
@@ -242,22 +280,49 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  filter: contrast(1.06) saturate(1.15) brightness(1.05);
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 350ms ease;
 }
 
 .exp-project-card:hover .exp-card-img {
   transform: scale(1.06);
+  filter: contrast(1.09) saturate(1.22) brightness(1.12);
 }
 
 .exp-card-media-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(8, 10, 20, 0.04) 40%,
-    rgba(13, 16, 36, 0.72) 100%
-  );
+  background:
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      transparent 38%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 48%,
+      rgba(13, 16, 36, 0.48) 100%
+    );
   pointer-events: none;
+}
+
+.exp-card-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 82%
+  );
+  transform: translateX(-115%);
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.exp-project-card:hover .exp-card-sheen {
+  transform: translateX(115%);
 }
 
 .exp-card-body {
@@ -342,84 +407,6 @@
   will-change: transform;
 }
 
-/* =========================================================
-   Personal Full-Stack Builds (Glass Cards)
-   ========================================================= */
-
-.projects-personal-wrap {
-  position: relative;
-  z-index: 1;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 40px 20px 88px;
-}
-
-.projects-band-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.8rem;
-  border-bottom: 1px solid #22264a;
-}
-
-.projects-band-cmd {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 14.5px;
-  color: #eceafe;
-}
-
-.projects-band-cmd svg {
-  color: #8b7cff;
-}
-
-.projects-cmd-prompt {
-  color: #8b7cff;
-}
-
-.projects-band-meta {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 12px;
-  color: #9b99ba;
-}
-
-.personal-projects-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-}
-
-.personal-card {
-  position: relative;
-  border-radius: 18px;
-  border: 1px solid rgba(139, 124, 255, 0.22);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: border-color 280ms ease, box-shadow 280ms ease;
-}
-
-.personal-card:hover {
-  border-color: rgba(139, 124, 255, 0.58);
-  box-shadow:
-    inset 0 1px 0 rgba(236, 234, 254, 0.16),
-    0 22px 50px rgba(4, 6, 16, 0.6);
-}
-
-.shipped-card-strip {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  z-index: 3;
-}
-
 .project-card-glow {
   position: absolute;
   inset: 0;
@@ -428,157 +415,15 @@
   transition: opacity 250ms ease;
   z-index: 2;
   background: radial-gradient(
-    280px circle at var(--px, 50%) var(--py, 50%),
-    rgba(139, 124, 255, 0.16),
-    transparent 70%
+    320px circle at var(--px, 50%) var(--py, 50%),
+    rgba(139, 124, 255, 0.22),
+    rgba(56, 189, 248, 0.06) 45%,
+    transparent 72%
   );
 }
 
-.exp-project-card:hover .project-card-glow,
-.personal-card:hover .project-card-glow {
+.exp-project-card:hover .project-card-glow {
   opacity: 1;
-}
-
-.personal-card-media {
-  position: relative;
-  height: 200px;
-  overflow: hidden;
-  background: #080a14;
-  border-bottom: 1px solid rgba(139, 124, 255, 0.16);
-}
-
-.personal-card-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.personal-card:hover .personal-card-img {
-  transform: scale(1.06);
-}
-
-.personal-card-sheen {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.14) 50%,
-    transparent 80%
-  );
-  transform: translateX(-110%);
-  transition: transform 650ms ease;
-  pointer-events: none;
-}
-
-.personal-card:hover .personal-card-sheen {
-  transform: translateX(110%);
-}
-
-.personal-card-body {
-  position: relative;
-  z-index: 1;
-  padding: 20px 22px 22px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 10px;
-}
-
-.personal-card-category {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11.5px;
-  color: #8b7cff;
-}
-
-.personal-card-name {
-  font-size: 20px;
-  font-weight: 700;
-  color: #eceafe;
-  line-height: 1.25;
-}
-
-.personal-card-desc {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #b7b5d4;
-  flex: 1;
-}
-
-.personal-card-tech {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
-}
-
-.personal-tech-chip {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  color: #eceafe;
-  padding: 3px 8px;
-  border-radius: 6px;
-  border: 1px solid rgba(139, 124, 255, 0.22);
-  background: rgba(8, 10, 20, 0.55);
-}
-
-.personal-card-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 6px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(139, 124, 255, 0.16);
-}
-
-.project-action-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 7px 12px;
-  border-radius: 8px;
-  border: 1px solid #22264a;
-  background: rgba(8, 10, 20, 0.62);
-  color: #eceafe;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 12px;
-  text-decoration: none;
-  transition: border-color 200ms ease, background-color 200ms ease,
-    transform 200ms ease, color 200ms ease;
-}
-
-.project-action-btn:hover {
-  border-color: #8b7cff;
-  background: rgba(139, 124, 255, 0.16);
-  transform: translateY(-1px);
-}
-
-.project-action-btn.is-primary {
-  background: rgba(139, 124, 255, 0.2);
-  border-color: rgba(139, 124, 255, 0.48);
-}
-
-.project-action-btn.is-primary:hover {
-  background: #8b7cff;
-  color: #080a14;
-}
-
-.project-action-btn svg {
-  font-size: 11px;
-}
-
-@media (max-width: 980px) {
-  .personal-projects-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 720px) {
-  .personal-projects-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 1023px), (max-height: 699px) {
@@ -650,11 +495,9 @@
     transform: none !important;
   }
 
-  .personal-card,
-  .personal-card-img,
-  .personal-card-sheen,
   .exp-card-img,
-  .project-action-btn {
+  .exp-card-sheen,
+  .exp-card-border-sheen {
     transition: none;
   }
 }
@@ -722,17 +565,16 @@
 
 .exp-card-bloom {
   position: absolute;
-  inset: -20%;
+  inset: -16%;
   pointer-events: none;
   z-index: 0;
-  opacity: calc(0.14 + 0.55 * var(--k, 1));
-  transition: opacity 220ms ease;
+  opacity: calc(0.28 + 0.56 * var(--k, 1));
+  transition: opacity 240ms ease;
 }
 
-.projects-section .exp-project-card,
-.personal-card {
+.projects-section .exp-project-card {
   box-shadow:
-    inset 0 1px 0 rgba(236, 234, 254, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
     0 4px 14px rgba(2, 4, 12, 0.55),
     0 24px 56px rgba(4, 6, 16, 0.6);
 }

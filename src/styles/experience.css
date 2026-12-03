@@ -5,7 +5,6 @@
   z-index: 2;
   background: #080a14;
   color: #eceafe;
-  border-top: 1px solid #22264a;
   overflow-x: clip;
 }
 
@@ -27,7 +26,7 @@
   z-index: 1;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 88px 20px 88px;
+  padding: 72px 20px 84px;
 }
 
 .experience-header {
