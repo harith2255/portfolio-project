@@ -11,6 +11,7 @@ import {
   PROJECTS_HEADER,
   SHIPPED_PROJECTS,
 } from "../data/projectsData";
+import BuildLoaderCurtain from "./BuildLoaderCurtain";
 import ProjectGallery from "./ProjectGallery";
 import "../styles/projects.css";
 
@@ -58,6 +59,7 @@ const Projects = () => {
       className="projects-section"
       aria-labelledby="projects-heading"
     >
+      <BuildLoaderCurtain />
       <div className="section-blueprint" aria-hidden="true" />
       <div className="ambient-orb proj-orb-a ambient-orb-drift-a" aria-hidden="true" />
       <div className="ambient-orb proj-orb-b ambient-orb-drift-b" aria-hidden="true" />

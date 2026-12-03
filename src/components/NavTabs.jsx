@@ -37,6 +37,15 @@ const NavTabs = () => {
 
     const updateActiveTab = () => {
       rafId = null;
+      const curtainEl = document.querySelector(".curtain-wrapper");
+      if (
+        curtainEl &&
+        curtainEl.getBoundingClientRect().bottom < window.innerHeight * 0.55
+      ) {
+        setActiveId("contact");
+        return;
+      }
+
       const scrollBottom =
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 40;

@@ -1,0 +1,244 @@
+/* 1) Zoom Through "Experience" (zero-gap fixed overlay) */
+
+.zoom-overlay {
+  --zp: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: clamp(0, min(calc(var(--zp) * 8), calc((0.92 - var(--zp)) * 5)), 1);
+  will-change: opacity;
+}
+
+.zoom-portal-glow {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(139, 124, 255, 0.26) 0%,
+    rgba(56, 189, 248, 0.1) 45%,
+    transparent 70%
+  );
+  transform: scale(calc(0.55 + 1.5 * var(--zp)));
+  will-change: transform;
+}
+
+.zoom-word {
+  position: relative;
+  display: inline-block;
+  font-family: "Inter", sans-serif;
+  font-weight: 800;
+  font-size: clamp(54px, 11vw, 152px);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #eceafe;
+  transform-origin: center center;
+  transform: scale(calc(0.65 + var(--zp) * var(--zp) * 14));
+  opacity: clamp(0, min(calc(var(--zp) * 6), calc((0.88 - var(--zp)) * 4)), 1);
+  will-change: transform, opacity;
+}
+
+#experience {
+  --ep: 1;
+}
+
+#experience .experience-container {
+  opacity: clamp(0.15, calc(0.15 + 0.85 * var(--ep)), 1);
+  transform: translateY(calc((1 - var(--ep)) * 36px));
+  will-change: transform, opacity;
+}
+
+/* 2) Build-Loader Curtain Directly Over #projects */
+
+#projects {
+  --bp: 1;
+  position: relative;
+}
+
+.loader-curtain-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(100vh, 100%);
+  z-index: 25;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #0a0c1a;
+  border-radius: 0 0 32px 32px;
+  box-shadow: 0 40px 80px -24px rgba(0, 0, 0, 0.8);
+  transform: translateY(
+    calc(-105% * clamp(0, calc((var(--bp) - 0.5) / 0.5), 1))
+  );
+  opacity: clamp(0, calc((0.98 - var(--bp)) * 12), 1);
+  will-change: transform, opacity;
+}
+
+.loader-hem {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 0 0 32px 32px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(139, 124, 255, 0.85),
+    transparent
+  );
+}
+
+.loader-card {
+  width: 100%;
+  max-width: 460px;
+  border-radius: 14px;
+  border: 1px solid #2a2f58;
+  background: #0d1020;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.loader-card-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #11142a;
+  border-bottom: 1px solid #22264a;
+}
+
+.loader-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.loader-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.loader-dot-r {
+  background: #ff5f56;
+}
+
+.loader-dot-y {
+  background: #ffbd2e;
+}
+
+.loader-dot-g {
+  background: #27c93f;
+}
+
+.loader-card-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: #9b99ba;
+}
+
+.loader-card-spacer {
+  width: 40px;
+}
+
+.loader-card-body {
+  padding: 18px 20px 22px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #d6d9f5;
+}
+
+.loader-prompt {
+  color: #4ade80;
+}
+
+.loader-log {
+  color: #8a8eb8;
+}
+
+.loader-log-ready {
+  color: #4ade80;
+  opacity: clamp(0, calc((var(--bp) - 0.38) / 0.12), 1);
+  will-change: opacity;
+}
+
+.loader-progress-track {
+  margin-top: 14px;
+  height: 3px;
+  width: 100%;
+  border-radius: 999px;
+  background: #22264a;
+  overflow: hidden;
+}
+
+.loader-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #8b7cff, #4ade80);
+  transform-origin: left;
+  transform: scaleX(clamp(0, calc(var(--bp) / 0.48), 1));
+  will-change: transform;
+}
+
+/* 3) Falling Letters Directly on #skills Heading */
+
+#skills {
+  --fp: 1;
+}
+
+.falling-char {
+  display: inline-block;
+  --local: clamp(0, calc((var(--fp) - var(--d, 0)) / 0.55), 1);
+  transform: translateY(calc((1 - var(--local)) * var(--y, -60px)))
+    rotate(calc((1 - var(--local)) * var(--r, 0deg)));
+  opacity: var(--local);
+  will-change: transform, opacity;
+}
+
+/* Mobile (< 900px) & Reduced Motion */
+
+@media (max-width: 900px) {
+  .zoom-overlay,
+  .loader-curtain-overlay {
+    display: none;
+  }
+
+  #experience .experience-container {
+    opacity: 1;
+    transform: none;
+  }
+
+  .falling-char {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom-overlay,
+  .loader-curtain-overlay {
+    display: none;
+  }
+
+  #experience .experience-container {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .falling-char {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

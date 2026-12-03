@@ -4,12 +4,17 @@ import Experience from "./components/Experience";
 import Projects from "./components/Projects";
 import Skills from "./components/Skills";
 import Education from "./components/Education";
-import Contact from "./components/Contact";
+import PageShell from "./components/PageShell";
+import ZoomExperience from "./components/ZoomExperience";
+import { useDirectTransitions } from "./hooks/useDirectTransitions";
+import "./styles/transitions.css";
 import { useEffect, useState } from "react";
 import emailjs from "@emailjs/browser";
 
 function App() {
   const [isLoaded, setIsLoaded] = useState(false);
+
+  useDirectTransitions();
 
   useEffect(() => {
     setIsLoaded(true);
@@ -18,21 +23,20 @@ function App() {
 
   return (
     <div className={`app ${isLoaded ? "loaded" : ""}`}>
-      <NavTabs />
+      <PageShell>
+        <NavTabs />
 
-      <Hero />
+        <Hero />
 
-      <Experience />
+        <Experience />
 
-      <Projects />
+        <Projects />
 
-      <Skills />
+        <Skills />
 
-      <Education />
-
-      <div id="contact" className="contact-sentinel" aria-hidden="true" />
-
-      <Contact />
+        <Education />
+      </PageShell>
+      <ZoomExperience />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { SKILLS_CONFIG } from "../data/skillsData";
 import { useLayerStepper } from "../hooks/useLayerStepper";
 import Connector from "./Connector";
 import DeviconSprite from "./DeviconSprite";
+import FallingLetters from "./FallingLetters";
 import LayerCard from "./LayerCard";
 import TechChip from "./TechChip";
 import TechMarquee from "./TechMarquee";
@@ -51,7 +52,9 @@ const Skills = () => {
             {/* Header Row */}
             <div className="skills-header">
               <div>
-                <h2 className="skills-title">{header.title}</h2>
+                <h2 className="skills-title" aria-label={header.title}>
+                  <FallingLetters text={header.title} />
+                </h2>
                 <p className="skills-subtitle">{header.subtitle}</p>
               </div>
               <div className="skills-progress-readout" aria-hidden="true">
