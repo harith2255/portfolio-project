@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-const PALETTE = ["#fbbf24", "#8b7cff", "#4ade80", "#ff7eb6", "#eceafe"];
+const CORE_PALETTE = ["#ffffff", "#fbbf24", "#ff7eb6", "#8b7cff"];
+const WILLOW_PALETTE = ["#fbbf24", "#8b7cff", "#4ade80", "#38bdf8", "#ff7eb6"];
 
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -11,58 +12,98 @@ function drawRocketSprite(ctx, x, y, angle) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.scale(1.18, 1.18);
+  ctx.scale(1.16, 1.16);
 
-  // Tail flame glow (lightweight concentric circles — avoids per-frame gradient allocation)
-  ctx.fillStyle = "rgba(255, 126, 182, 0.32)";
+  // Soft thruster plume (concentric circles avoid gradient allocations)
+  ctx.fillStyle = "rgba(139, 124, 255, 0.25)";
   ctx.beginPath();
-  ctx.arc(0, 16, 11, 0, Math.PI * 2);
+  ctx.arc(0, 17, 13, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = "#fbbf24";
+  ctx.fillStyle = "rgba(251, 191, 36, 0.75)";
   ctx.beginPath();
-  ctx.arc(0, 14, 5.5, 0, Math.PI * 2);
+  ctx.moveTo(-3.2, 11);
+  ctx.lineTo(0, 22);
+  ctx.lineTo(3.2, 11);
+  ctx.closePath();
   ctx.fill();
 
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.arc(0, 12.5, 2.5, 0, Math.PI * 2);
+  ctx.arc(0, 12, 2.2, 0, Math.PI * 2);
   ctx.fill();
 
-  // Left & right fins
+  // Swept metallic fins
   ctx.fillStyle = "#fbbf24";
   ctx.beginPath();
-  ctx.moveTo(-4, 6);
-  ctx.lineTo(-9, 13);
-  ctx.lineTo(-3, 11);
+  ctx.moveTo(-4, 5);
+  ctx.lineTo(-9.5, 13);
+  ctx.lineTo(-3.2, 10.5);
   ctx.closePath();
   ctx.fill();
 
   ctx.beginPath();
-  ctx.moveTo(4, 6);
-  ctx.lineTo(9, 13);
-  ctx.lineTo(3, 11);
+  ctx.moveTo(4, 5);
+  ctx.lineTo(9.5, 13);
+  ctx.lineTo(3.2, 10.5);
   ctx.closePath();
   ctx.fill();
 
-  // Firecracker rocket cylinder
+  // Sleek fuselage
   ctx.fillStyle = "#eceafe";
   ctx.beginPath();
-  ctx.roundRect(-4.5, -6, 9, 17, 2);
+  ctx.roundRect(-4.2, -7, 8.4, 18, 2.2);
   ctx.fill();
 
-  // Diagonal festive stripe
+  // Accent collar & trim
   ctx.fillStyle = "#8b7cff";
-  ctx.fillRect(-4.5, -1, 9, 4.5);
+  ctx.fillRect(-4.2, -2, 8.4, 4);
+  ctx.fillStyle = "#4ade80";
+  ctx.fillRect(-4.2, 5, 8.4, 1.8);
 
   // Nose cone
   ctx.fillStyle = "#ff7eb6";
   ctx.beginPath();
-  ctx.moveTo(0, -15);
-  ctx.lineTo(6, -6);
-  ctx.lineTo(-6, -6);
+  ctx.moveTo(0, -16.5);
+  ctx.lineTo(5.6, -6.8);
+  ctx.lineTo(-5.6, -6.8);
   ctx.closePath();
   ctx.fill();
+
+  ctx.restore();
+}
+
+function drawRibbon(ctx, ribbon) {
+  if (ribbon.length < 2) return;
+
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  for (let i = 1; i < ribbon.length; i += 1) {
+    const prev = ribbon[i - 1];
+    const curr = ribbon[i];
+    const ratio = i / ribbon.length;
+    const alpha = ratio * curr.alpha;
+    if (alpha <= 0.01) continue;
+
+    // Outer violet halo stroke
+    ctx.strokeStyle = `rgba(139, 124, 255, ${(alpha * 0.42).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.5, 8 * ratio);
+    ctx.beginPath();
+    ctx.moveTo(prev.x, prev.y);
+    ctx.lineTo(curr.x, curr.y);
+    ctx.stroke();
+
+    // Inner gold-white core stroke
+    ctx.strokeStyle = `rgba(251, 191, 36, ${(alpha * 0.85).toFixed(3)})`;
+    ctx.lineWidth = Math.max(0.8, 3.2 * ratio);
+    ctx.beginPath();
+    ctx.moveTo(prev.x, prev.y);
+    ctx.lineTo(curr.x, curr.y);
+    ctx.stroke();
+  }
 
   ctx.restore();
 }
@@ -71,12 +112,16 @@ const RocketLauncher = () => {
   const btnRef = useRef(null);
   const canvasRef = useRef(null);
   const rafRef = useRef(null);
+  const litTimerRef = useRef(null);
   const [isLaunching, setIsLaunching] = useState(false);
 
   useEffect(() => {
     return () => {
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
+      }
+      if (litTimerRef.current !== null) {
+        window.clearTimeout(litTimerRef.current);
       }
     };
   }, []);
@@ -107,7 +152,6 @@ const RocketLauncher = () => {
 
     setIsLaunching(true);
 
-    // Defer 1 frame so the fixed canvas mounts cleanly
     requestAnimationFrame(() => {
       const canvas = canvasRef.current;
       if (!canvas) {
@@ -116,7 +160,7 @@ const RocketLauncher = () => {
         return;
       }
 
-      // Cap DPR at 1.25 to avoid 4K canvas fill-rate lag on high-DPI PC screens
+      // Cap DPR at 1.25 to keep PC fill-rate crisp and lag-free
       const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -132,12 +176,28 @@ const RocketLauncher = () => {
       }
       ctx.scale(dpr, dpr);
 
-      const targetX = vw * 0.5;
-      const targetY = Math.max(120, Math.min(260, vh * 0.28));
-      const zigAmp = Math.min(150, vw * 0.18);
+      const fallbackX = vw > 900 ? vw * 0.74 : vw * 0.5;
+      const fallbackY =
+        vw > 900 ? Math.max(120, vh * 0.22) : Math.max(140, vh * 0.36);
+      let targetX = fallbackX;
+      let targetY = fallbackY;
+      const zigAmp = Math.min(145, vw * 0.17);
       const flightDuration = 2200;
+      const codeCardEl = document.querySelector(".hero .code-card");
 
-      // Trigger scroll-to-top ONCE instead of calling scrollTo every frame
+      const getCardEdgeTarget = () => {
+        if (!codeCardEl) return null;
+        const r = codeCardEl.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return null;
+        if (r.bottom < 0 || r.top > vh) return null;
+        return {
+          x: Math.min(vw - 24, Math.max(24, r.right - 22)),
+          y: Math.min(vh - 60, Math.max(68, r.top + 14)),
+          rect: r,
+        };
+      };
+
+      // Single Lenis scroll call so it runs cleanly in parallel with rAF
       const lenis = window.__lenis;
       if (startScrollY > 0) {
         if (lenis && typeof lenis.scrollTo === "function") {
@@ -151,38 +211,96 @@ const RocketLauncher = () => {
         }
       }
 
+      const ribbon = [];
       const sparks = [];
       const rings = [];
+      const blooms = [];
+      let ignited = false;
       let bursted = false;
       let popStage = 0;
       let startTime = null;
       let prevX = startX;
       let prevY = startY;
 
-      const spawnBurst = (bx, by, count, speedScale = 1) => {
+      const emitSpark = ({
+        x,
+        y,
+        vx,
+        vy,
+        decay,
+        size,
+        color,
+        gravity,
+        drag,
+        maxHistory,
+        glitter = false,
+      }) => {
+        sparks.push({
+          x,
+          y,
+          vx,
+          vy,
+          life: 1,
+          decay,
+          size,
+          color,
+          gravity,
+          drag,
+          glitter,
+          phase: Math.random() * Math.PI * 2,
+          history: [{ x, y }],
+          maxHistory,
+        });
+      };
+
+      const spawnChrysanthemum = (bx, by, scale = 1) => {
+        blooms.push({ x: bx, y: by, radius: 18 * scale, maxRadius: 110 * scale, alpha: 0.75 });
+
         rings.push({
           x: bx,
           y: by,
-          radius: 4,
-          maxRadius: 115 * speedScale,
-          alpha: 0.9,
-          color: speedScale > 0.8 ? "#8b7cff" : "#4ade80",
+          radius: 6,
+          maxRadius: 118 * scale,
+          alpha: 0.85,
+          color: scale >= 0.9 ? "#8b7cff" : "#4ade80",
         });
 
-        for (let i = 0; i < count; i += 1) {
-          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-          const speed = (2.2 + Math.random() * 4.8) * speedScale;
-          sparks.push({
+        // Inner bright core rays
+        const coreCount = Math.round(24 * scale);
+        for (let i = 0; i < coreCount; i += 1) {
+          const angle = (Math.PI * 2 * i) / coreCount + (Math.random() - 0.5) * 0.2;
+          const speed = (3.4 + Math.random() * 3.8) * scale;
+          emitSpark({
             x: bx,
             y: by,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
-            life: 1,
-            decay: 0.009 + Math.random() * 0.011,
-            size: 1.8 + Math.random() * 2.2,
-            color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-            gravity: 0.038,
-            trail: true,
+            decay: 0.015 + Math.random() * 0.01,
+            size: 2.0,
+            color: CORE_PALETTE[i % CORE_PALETTE.length],
+            gravity: 0.028,
+            drag: 0.96,
+            maxHistory: 5,
+          });
+        }
+
+        // Outer drooping willow + glitter shimmer trails
+        const willowCount = Math.round(32 * scale);
+        for (let i = 0; i < willowCount; i += 1) {
+          const angle = (Math.PI * 2 * i) / willowCount + (Math.random() - 0.5) * 0.22;
+          const speed = (2.0 + Math.random() * 3.4) * scale;
+          emitSpark({
+            x: bx,
+            y: by,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            decay: 0.0085 + Math.random() * 0.008,
+            size: 2.2,
+            color: WILLOW_PALETTE[Math.floor(Math.random() * WILLOW_PALETTE.length)],
+            gravity: 0.044,
+            drag: 0.976,
+            maxHistory: 7,
+            glitter: true,
           });
         }
       };
@@ -195,7 +313,36 @@ const RocketLauncher = () => {
 
         ctx.clearRect(0, 0, vw, vh);
 
+        // Initial launchpad ignition sparks
+        if (!ignited) {
+          ignited = true;
+          for (let i = 0; i < 12; i += 1) {
+            const a = -Math.PI + Math.random() * Math.PI;
+            const s = 1.4 + Math.random() * 2.6;
+            emitSpark({
+              x: startX,
+              y: startY,
+              vx: Math.cos(a) * s,
+              vy: Math.sin(a) * s * 0.6,
+              decay: 0.032,
+              size: 1.7,
+              color: i % 2 === 0 ? "#fbbf24" : "#8b7cff",
+              gravity: 0.05,
+              drag: 0.94,
+              maxHistory: 3,
+            });
+          }
+        }
+
+        let rocketFrame = null;
+
         if (t < 1) {
+          const cardTarget = getCardEdgeTarget();
+          if (cardTarget) {
+            targetX = cardTarget.x;
+            targetY = cardTarget.y;
+          }
+
           const baseX = startX + (targetX - startX) * eased;
           const baseY = startY + (targetY - startY) * eased;
           const zigOffset =
@@ -208,69 +355,111 @@ const RocketLauncher = () => {
           const angle =
             Math.hypot(dx, dy) > 0.1 ? Math.atan2(dy, dx) + Math.PI / 2 : 0;
 
-          // Emit lightweight trailing firecracker embers along the zig-zag path
-          for (let i = 0; i < 2; i += 1) {
-            sparks.push({
-              x: rx + (Math.random() - 0.5) * 4,
-              y: ry + 10,
-              vx: -dx * 0.14 + (Math.random() - 0.5) * 1.4,
-              vy: 1.0 + Math.random() * 1.6,
-              life: 1,
-              decay: 0.022 + Math.random() * 0.018,
-              size: 1.6 + Math.random() * 1.8,
-              color: i === 0 ? "#fbbf24" : "#8b7cff",
+          ribbon.push({ x: rx, y: ry, alpha: 1 });
+          if (ribbon.length > 22) ribbon.shift();
+
+          // Subtle trailing glitter sparks off the rocket thruster
+          if (Math.random() > 0.25) {
+            emitSpark({
+              x: rx + (Math.random() - 0.5) * 3,
+              y: ry + 9,
+              vx: -dx * 0.12 + (Math.random() - 0.5) * 1.1,
+              vy: 0.9 + Math.random() * 1.4,
+              decay: 0.028 + Math.random() * 0.02,
+              size: 1.6,
+              color: Math.random() > 0.45 ? "#fbbf24" : "#8b7cff",
               gravity: 0.025,
-              trail: false,
+              drag: 0.95,
+              maxHistory: 3,
+              glitter: true,
             });
           }
 
-          drawRocketSprite(ctx, rx, ry, angle);
+          rocketFrame = { rx, ry, angle };
           prevX = rx;
           prevY = ry;
-        } else if (!bursted) {
-          bursted = true;
-          spawnBurst(targetX, targetY, 44, 1);
-        }
+        } else {
+          // Fade out trailing flight ribbon after impact
+          for (let i = 0; i < ribbon.length; i += 1) {
+            ribbon[i].alpha *= 0.82;
+          }
+          if (!bursted) {
+            bursted = true;
+            const cardTarget = getCardEdgeTarget();
+            if (cardTarget) {
+              targetX = cardTarget.x;
+              targetY = cardTarget.y;
+            }
+            spawnChrysanthemum(targetX, targetY, 1);
 
-        // Staggered secondary firecracker crackle pops in Hero
-        if (bursted && popStage < 1 && elapsed >= flightDuration + 200) {
-          popStage = 1;
-          spawnBurst(targetX - 70, targetY + 26, 20, 0.72);
-        }
-        if (bursted && popStage < 2 && elapsed >= flightDuration + 400) {
-          popStage = 2;
-          spawnBurst(targetX + 74, targetY + 18, 20, 0.72);
-        }
-
-        // Update & draw shockwave rings
-        for (let i = rings.length - 1; i >= 0; i -= 1) {
-          const r = rings[i];
-          r.radius += (r.maxRadius - r.radius) * 0.1;
-          r.alpha *= 0.945;
-
-          ctx.save();
-          ctx.strokeStyle = r.color;
-          ctx.globalAlpha = Math.max(0, r.alpha);
-          ctx.lineWidth = 1.75;
-          ctx.beginPath();
-          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-
-          if (r.alpha < 0.02) {
-            rings.splice(i, 1);
+            if (codeCardEl) {
+              codeCardEl.classList.add("is-firecracker-lit");
+              if (litTimerRef.current !== null) {
+                window.clearTimeout(litTimerRef.current);
+              }
+              litTimerRef.current = window.setTimeout(() => {
+                codeCardEl.classList.remove("is-firecracker-lit");
+                litTimerRef.current = null;
+              }, 680);
+            }
           }
         }
 
-        // Update & draw firecracker sparks
+        // Delayed crackle bursts along Hero terminal edge
+        if (bursted && popStage < 1 && elapsed >= flightDuration + 200) {
+          popStage = 1;
+          spawnChrysanthemum(targetX - 42, targetY + 14, 0.58);
+        }
+        if (bursted && popStage < 2 && elapsed >= flightDuration + 400) {
+          popStage = 2;
+          spawnChrysanthemum(targetX + 22, targetY + 38, 0.55);
+        }
+
+        drawRibbon(ctx, ribbon);
+
+        // Additive glow rendering for blooms, rings, and tapered comet sparks
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        for (let i = blooms.length - 1; i >= 0; i -= 1) {
+          const b = blooms[i];
+          b.radius += (b.maxRadius - b.radius) * 0.16;
+          b.alpha *= 0.87;
+
+          ctx.fillStyle = `rgba(139, 124, 255, ${(b.alpha * 0.3).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = `rgba(251, 191, 36, ${(b.alpha * 0.4).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (b.alpha < 0.02) blooms.splice(i, 1);
+        }
+
+        for (let i = rings.length - 1; i >= 0; i -= 1) {
+          const r = rings[i];
+          r.radius += (r.maxRadius - r.radius) * 0.12;
+          r.alpha *= 0.92;
+
+          ctx.strokeStyle = r.color;
+          ctx.globalAlpha = Math.max(0, r.alpha);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (r.alpha < 0.02) rings.splice(i, 1);
+        }
+
         for (let i = sparks.length - 1; i >= 0; i -= 1) {
           const p = sparks[i];
-          const px = p.x;
-          const py = p.y;
           p.x += p.vx;
           p.y += p.vy;
-          p.vx *= 0.975;
-          p.vy = p.vy * 0.975 + p.gravity;
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
           p.life -= p.decay;
 
           if (p.life <= 0) {
@@ -278,26 +467,65 @@ const RocketLauncher = () => {
             continue;
           }
 
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.life);
-          ctx.fillStyle = p.color;
+          p.history.push({ x: p.x, y: p.y });
+          if (p.history.length > p.maxHistory) p.history.shift();
 
-          if (p.trail) {
+          const shimmer =
+            p.glitter && p.life < 0.65
+              ? 0.52 + 0.48 * Math.sin(elapsed * 0.045 + p.phase)
+              : 1;
+          const alpha = Math.max(0, p.life * shimmer);
+
+          // Tapered comet tail segments
+          for (let j = 1; j < p.history.length; j += 1) {
+            const h0 = p.history[j - 1];
+            const h1 = p.history[j];
+            const segRatio = j / p.history.length;
             ctx.strokeStyle = p.color;
-            ctx.lineWidth = p.size * 0.8;
+            ctx.globalAlpha = alpha * segRatio * 0.85;
+            ctx.lineWidth = Math.max(0.7, p.size * segRatio);
             ctx.beginPath();
-            ctx.moveTo(px, py);
-            ctx.lineTo(p.x, p.y);
+            ctx.moveTo(h0.x, h0.y);
+            ctx.lineTo(h1.x, h1.y);
             ctx.stroke();
           }
 
+          // Bright star tip
+          ctx.fillStyle = p.life > 0.7 ? "#ffffff" : p.color;
+          ctx.globalAlpha = alpha;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, Math.max(0.9, p.size * 0.65 * p.life), 0, Math.PI * 2);
           ctx.fill();
-          ctx.restore();
         }
 
-        if (!bursted || sparks.length > 0 || rings.length > 0) {
+        ctx.restore();
+
+        // Mask out Hero terminal interior during burst so fireworks glow from behind its edge
+        if (bursted) {
+          const cardTarget = getCardEdgeTarget();
+          if (cardTarget) {
+            const r = cardTarget.rect;
+            ctx.save();
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.fillStyle = "#000";
+            ctx.beginPath();
+            ctx.roundRect(r.left + 2, r.top + 2, r.width - 4, r.height - 4, 14);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Draw crisp rocket sprite on top while in flight
+        if (rocketFrame) {
+          drawRocketSprite(ctx, rocketFrame.rx, rocketFrame.ry, rocketFrame.angle);
+        }
+
+        if (
+          !bursted ||
+          sparks.length > 0 ||
+          rings.length > 0 ||
+          blooms.length > 0
+        ) {
           rafRef.current = requestAnimationFrame(step);
         } else {
           ctx.clearRect(0, 0, vw, vh);
@@ -358,4 +586,3 @@ const RocketLauncher = () => {
 };
 
 export default RocketLauncher;
-

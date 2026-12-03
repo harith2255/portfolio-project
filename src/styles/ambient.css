@@ -23,13 +23,12 @@
   );
 }
 
+/* Feathered radial gradients avoid expensive 110px GPU filter: blur passes */
 .ambient-orb {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
-  filter: blur(110px);
-  will-change: transform;
 }
 
 .ambient-orb-drift-a {
@@ -107,24 +106,33 @@
 }
 
 .hero-orb-a {
-  width: 480px;
-  height: 480px;
-  top: -80px;
-  left: -120px;
-  background: rgba(139, 124, 255, 0.14);
+  width: 640px;
+  height: 640px;
+  top: -150px;
+  left: -180px;
+  background: radial-gradient(
+    circle,
+    rgba(139, 124, 255, 0.16) 0%,
+    rgba(139, 124, 255, 0.05) 42%,
+    transparent 70%
+  );
 }
 
 .hero-orb-b {
-  width: 420px;
-  height: 420px;
-  bottom: -90px;
-  right: -80px;
-  background: rgba(56, 189, 248, 0.1);
+  width: 560px;
+  height: 560px;
+  bottom: -150px;
+  right: -130px;
+  background: radial-gradient(
+    circle,
+    rgba(56, 189, 248, 0.12) 0%,
+    rgba(56, 189, 248, 0.04) 44%,
+    transparent 70%
+  );
 }
 
 .hero-dot-grid {
   transform: translate3d(0, var(--hero-py), 0);
-  will-change: transform;
 }
 
 .hero-right {
@@ -138,10 +146,9 @@
   background: radial-gradient(
     circle at 55% 45%,
     rgba(139, 124, 255, 0.18),
-    rgba(56, 189, 248, 0.08) 45%,
+    rgba(56, 189, 248, 0.07) 45%,
     transparent 72%
   );
-  filter: blur(42px);
   pointer-events: none;
   transform: translate3d(0, calc(var(--hero-py) * 0.45), 0);
 }
@@ -153,13 +160,17 @@
 }
 
 .skills-active-aura {
-  width: 520px;
-  height: 520px;
-  top: 20%;
-  left: 34%;
-  background: rgba(139, 124, 255, 0.13);
-  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 500ms ease;
+  width: 680px;
+  height: 680px;
+  top: 16%;
+  left: 30%;
+  background: radial-gradient(
+    circle,
+    rgba(139, 124, 255, 0.14) 0%,
+    rgba(139, 124, 255, 0.04) 45%,
+    transparent 72%
+  );
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .skills-section[data-active-layer="frontend"] .skills-active-aura {
@@ -168,7 +179,6 @@
 
 .skills-section[data-active-layer="cloud"] .skills-active-aura {
   transform: translate3d(18%, -10%, 0);
-  background: rgba(255, 153, 0, 0.12);
 }
 
 .skills-section[data-active-layer="backend"] .skills-active-aura {
@@ -177,12 +187,10 @@
 
 .skills-section[data-active-layer="database"] .skills-active-aura {
   transform: translate3d(28%, 6%, 0);
-  background: rgba(56, 189, 248, 0.12);
 }
 
 .skills-section[data-active-layer="tools"] .skills-active-aura {
   transform: translate3d(0, 26%, 0);
-  background: rgba(74, 222, 128, 0.11);
 }
 
 @media (prefers-reduced-motion: reduce) {

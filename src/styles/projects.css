@@ -77,20 +77,16 @@
 /* Glass Filter Bar */
 
 .glass-surface {
-  background: rgba(17, 20, 42, 0.58);
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  background: rgba(17, 20, 42, 0.88);
   box-shadow: inset 0 1px 0 rgba(236, 234, 254, 0.08);
 }
 
 .glass-card {
   background: linear-gradient(
     145deg,
-    rgba(22, 26, 54, 0.68) 0%,
-    rgba(13, 16, 36, 0.58) 100%
+    rgba(20, 24, 50, 0.92) 0%,
+    rgba(12, 15, 34, 0.88) 100%
   );
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
   box-shadow:
     inset 0 1px 0 rgba(236, 234, 254, 0.1),
     0 16px 40px rgba(4, 6, 16, 0.45);
@@ -665,19 +661,29 @@
 
 /* Parallax Gallery Mesh, Card Domain Bloom & Ambient Orbs */
 .proj-orb-a {
-  width: 500px;
-  height: 500px;
-  top: 4%;
-  right: -140px;
-  background: rgba(139, 124, 255, 0.11);
+  width: 660px;
+  height: 660px;
+  top: 0%;
+  right: -190px;
+  background: radial-gradient(
+    circle,
+    rgba(139, 124, 255, 0.13) 0%,
+    rgba(139, 124, 255, 0.04) 44%,
+    transparent 70%
+  );
 }
 
 .proj-orb-b {
-  width: 440px;
-  height: 440px;
-  bottom: 10%;
-  left: -120px;
-  background: rgba(56, 189, 248, 0.08);
+  width: 580px;
+  height: 580px;
+  bottom: 4%;
+  left: -170px;
+  background: radial-gradient(
+    circle,
+    rgba(56, 189, 248, 0.1) 0%,
+    rgba(56, 189, 248, 0.03) 44%,
+    transparent 70%
+  );
 }
 
 .gallery-parallax-grid {
@@ -691,7 +697,6 @@
   );
   background-size: 32px 32px;
   opacity: 0.28;
-  will-change: transform;
   -webkit-mask-image: linear-gradient(
     180deg,
     transparent 0%,
@@ -720,8 +725,7 @@
   inset: -20%;
   pointer-events: none;
   z-index: 0;
-  filter: blur(44px);
-  opacity: calc(0.1 + 0.55 * var(--k, 1));
+  opacity: calc(0.14 + 0.55 * var(--k, 1));
   transition: opacity 220ms ease;
 }
 

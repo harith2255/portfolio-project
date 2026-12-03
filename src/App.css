@@ -649,8 +649,16 @@ section[id] {
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  transition: transform 250ms ease-out;
+  transition: transform 250ms ease-out, border-color 420ms ease,
+    box-shadow 420ms ease;
   will-change: transform;
+}
+
+.code-card.is-firecracker-lit {
+  border-color: rgba(251, 191, 36, 0.72);
+  box-shadow: 0 0 38px rgba(139, 124, 255, 0.34),
+    10px -8px 34px rgba(251, 191, 36, 0.24),
+    0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
 .code-card-border-sheen {

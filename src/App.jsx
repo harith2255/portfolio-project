@@ -9,7 +9,6 @@ import { useDirectTransitions } from "./hooks/useDirectTransitions";
 import { useLenis } from "./hooks/useLenis";
 import "./styles/transitions.css";
 import { useEffect, useState } from "react";
-import emailjs from "@emailjs/browser";
 
 function App() {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -19,7 +18,6 @@ function App() {
 
   useEffect(() => {
     setIsLoaded(true);
-    emailjs.init(import.meta.env.VITE_EMAILJS_PUBLIC_KEY);
   }, []);
 
   return (

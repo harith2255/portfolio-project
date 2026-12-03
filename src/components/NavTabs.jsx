@@ -12,6 +12,7 @@ const TABS = [
 
 const NavTabs = () => {
   const progressFillRef = useRef(null);
+  const canSyncHashRef = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState(() => {
     if (typeof window !== "undefined" && window.location.hash) {
@@ -20,6 +21,21 @@ const NavTabs = () => {
     }
     return "home";
   });
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      canSyncHashRef.current = true;
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!canSyncHashRef.current || typeof window === "undefined") return;
+    const nextHash = `#${activeId}`;
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, "", nextHash);
+    }
+  }, [activeId]);
 
   const updateScrollProgress = useCallback(() => {
     const fillEl = progressFillRef.current;

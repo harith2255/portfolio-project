@@ -1,4 +1,5 @@
 const handleCardGlow = (event) => {
+  if (event.pointerType !== "mouse") return;
   const el = event.currentTarget;
   const rect = el.getBoundingClientRect();
   el.style.setProperty("--px", `${event.clientX - rect.left}px`);

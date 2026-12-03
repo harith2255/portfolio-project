@@ -11,6 +11,7 @@ function prefersReducedMotionStatic() {
 
 const JobEntry = ({ job, index, isSelected, onSelect }) => {
   const entryRef = useRef(null);
+  const cardRef = useRef(null);
   const [isVisible, setIsVisible] = useState(() => prefersReducedMotionStatic());
   const prefersReduced = useReducedMotion();
 
@@ -39,10 +40,8 @@ const JobEntry = ({ job, index, isSelected, onSelect }) => {
   }, [isVisible]);
 
   const handlePointerMove = useCallback((event) => {
-    const el = entryRef.current;
-    if (!el) return;
-    const card = el.querySelector(".exp-job-card");
-    if (!card) return;
+    if (event.pointerType !== "mouse" || !cardRef.current) return;
+    const card = cardRef.current;
     const rect = card.getBoundingClientRect();
     card.style.setProperty("--jx", `${event.clientX - rect.left}px`);
     card.style.setProperty("--jy", `${event.clientY - rect.top}px`);
@@ -74,6 +73,7 @@ const JobEntry = ({ job, index, isSelected, onSelect }) => {
 
       {/* Git-log Card */}
       <div
+        ref={cardRef}
         role="button"
         tabIndex={0}
         aria-pressed={isSelected}
