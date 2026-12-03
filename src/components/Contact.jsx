@@ -1,18 +1,51 @@
+import { useEffect, useRef, useState } from "react";
 import { CONTACT_CONFIG } from "../data/contactData";
 import TerminalForm from "./TerminalForm";
+import RocketLauncher from "./RocketLauncher";
 import "../styles/contact.css";
 
-const Contact = ({ contactRef, isCurtainMode, isLive }) => {
-  const handleBackToTop = () => {
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function formatIST() {
+  try {
+    return new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return "";
+  }
+}
 
-    window.scrollTo({
-      top: 0,
-      behavior: reduced ? "auto" : "smooth",
-    });
+const Contact = ({ contactRef, isCurtainMode, isLive }) => {
+  const [copied, setCopied] = useState(false);
+  const [istTime, setIstTime] = useState(() => formatIST());
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setIstTime(formatIST());
+    }, 30000);
+
+    return () => {
+      window.clearInterval(intervalId);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_CONFIG.email);
+      setCopied(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${CONTACT_CONFIG.email}`;
+    }
   };
 
   return (
@@ -53,11 +86,10 @@ const Contact = ({ contactRef, isCurtainMode, isLive }) => {
               ))}
             </h2>
 
-            <p className="contact-lead-text contact-fade-item" style={{ "--fi": 0 }}>
-              {CONTACT_CONFIG.lead}
-            </p>
-
-            <div className="contact-fade-item" style={{ "--fi": 1 }}>
+            <div
+              className="contact-status-row contact-fade-item"
+              style={{ "--fi": 0 }}
+            >
               <span className="contact-avail-pill">
                 <span className="contact-ping-wrap" aria-hidden="true">
                   <span className="contact-ping-ring" />
@@ -65,12 +97,33 @@ const Contact = ({ contactRef, isCurtainMode, isLive }) => {
                 </span>
                 <span>{CONTACT_CONFIG.availability}</span>
               </span>
+              <span className="contact-logistics">
+                {CONTACT_CONFIG.logistics}
+              </span>
             </div>
+
+            <p
+              className="contact-lead-text contact-fade-item"
+              style={{ "--fi": 1 }}
+            >
+              {CONTACT_CONFIG.lead}
+            </p>
 
             <div
               className="contact-link-list contact-fade-item"
               style={{ "--fi": 2 }}
             >
+              <button
+                type="button"
+                className="contact-link-row contact-copy-row"
+                onClick={handleCopyEmail}
+              >
+                <span>{CONTACT_CONFIG.email}</span>
+                <span className="contact-copy-badge">
+                  {copied ? "✓ copied" : "copy ⎘"}
+                </span>
+              </button>
+
               {CONTACT_CONFIG.links.map((item) => (
                 <a
                   key={item.label}
@@ -96,15 +149,36 @@ const Contact = ({ contactRef, isCurtainMode, isLive }) => {
         </div>
       </div>
 
+      {/* 3-Zone Editorial Footer */}
       <div className="contact-footer-bar">
-        <span>{CONTACT_CONFIG.footer.copyright}</span>
-        <button
-          type="button"
-          className="contact-back-top"
-          onClick={handleBackToTop}
-        >
-          {CONTACT_CONFIG.footer.backToTop}
-        </button>
+        <div className="contact-footer-hem" aria-hidden="true" />
+
+        <div className="contact-footer-left">
+          <span className="contact-footer-dot" aria-hidden="true" />
+          <span>
+            {CONTACT_CONFIG.footer.location}
+            {istTime ? ` · ${istTime} IST` : ""}
+          </span>
+        </div>
+
+        <nav className="contact-footer-nav" aria-label="Footer quick links">
+          {CONTACT_CONFIG.footer.quickLinks.map((item) => (
+            <a key={item.label} href={item.href} className="contact-footer-link">
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="contact-footer-right">
+          <span className="contact-footer-copy">
+            {CONTACT_CONFIG.footer.copyright} ·{" "}
+            <span className="contact-footer-colophon">
+              {CONTACT_CONFIG.footer.colophon}
+            </span>
+          </span>
+
+          <RocketLauncher />
+        </div>
       </div>
     </footer>
   );

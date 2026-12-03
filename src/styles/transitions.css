@@ -1,181 +1,523 @@
-/* 1) Zoom Through "Experience" (zero-gap fixed overlay) */
+/* 1) Hero -> Experience "git checkout" Shared-Element Transition */
 
-.zoom-overlay {
-  --zp: 0;
-  position: fixed;
+.hero {
+  contain: layout paint;
+}
+
+.hero-glow-exp {
+  position: absolute;
   inset: 0;
-  z-index: 40;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  z-index: 0;
+  opacity: 0;
+  background:
+    radial-gradient(
+      620px circle at 25% 35%,
+      rgba(56, 189, 248, 0.18),
+      transparent 65%
+    ),
+    radial-gradient(
+      520px circle at 78% 70%,
+      rgba(139, 124, 255, 0.2),
+      transparent 65%
+    );
+}
+
+.hero-card-stage {
+  position: relative;
+  transform-origin: center center;
+}
+
+.hero.is-scrubbing .hero-glow-exp,
+.hero.is-scrubbing .hero-card-stage,
+.hero.is-scrubbing .code-card-gitlog,
+.hero.is-scrubbing .code-card-term-strip,
+.hero.is-scrubbing .hero-exp-stage,
+.hero.is-scrubbing .hero-exp-rail-fill,
+.hero.is-scrubbing .hero-exp-head-card,
+.hero.is-scrubbing .hero-exp-stat-tile,
+.hero.is-scrubbing .ambient-orb,
+.hero.is-scrubbing .hero-dot-grid {
+  will-change: transform, opacity;
+}
+
+.term-strip-cmd-fixed {
+  display: inline-block;
+  width: 23ch;
+  white-space: nowrap;
   overflow: hidden;
-  opacity: clamp(0, min(calc(var(--zp) * 8), calc((0.92 - var(--zp)) * 5)), 1);
+  vertical-align: bottom;
+}
+
+.code-card-body {
+  position: relative;
+}
+
+.code-card-gitlog {
+  position: absolute;
+  inset: 1.15rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  opacity: 0;
+  pointer-events: none;
   will-change: opacity;
 }
 
-.zoom-portal-glow {
+.gitlog-entry {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #22264a;
+  background: rgba(17, 20, 42, 0.72);
+}
+
+.gitlog-entry.is-head {
+  border-color: rgba(139, 124, 255, 0.55);
+  box-shadow: 0 0 0 1px rgba(139, 124, 255, 0.18);
+}
+
+.gitlog-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  margin-bottom: 6px;
+}
+
+.gitlog-hash {
+  color: #ecc48d;
+}
+
+.gitlog-branch {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: #4ade80;
+}
+
+.gitlog-date {
+  margin-left: auto;
+  color: #9b99ba;
+}
+
+.gitlog-title {
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #eceafe;
+  margin-bottom: 3px;
+}
+
+.gitlog-org {
+  color: #8b7cff;
+  font-weight: 500;
+}
+
+.gitlog-desc {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  color: #9b99ba;
+  line-height: 1.45;
+}
+
+.code-card-term-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #0a0d1a;
+  border-top: 1px solid #22264a;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12.5px;
+  color: #d6d9f5;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.term-strip-prompt {
+  color: #4ade80;
+}
+
+.term-strip-caret {
+  display: inline-block;
+  width: 7px;
+  height: 1.1em;
+  background: #8b7cff;
+  animation: caretBlink 1.1s steps(1) infinite;
+}
+
+/* Phase 3: Experience Preview Revealed Inside Expanded Card */
+
+.hero-exp-stage {
   position: absolute;
-  width: 520px;
-  height: 520px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(139, 124, 255, 0.26) 0%,
-    rgba(56, 189, 248, 0.1) 45%,
-    transparent 70%
-  );
-  transform: scale(calc(0.55 + 1.5 * var(--zp)));
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5%;
+  background: #080a14;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.hero-exp-inner {
+  width: 100%;
+  max-width: 1180px;
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.hero-exp-left {
+  position: relative;
+  padding-left: 36px;
+}
+
+.hero-exp-rail {
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: #22264a;
+}
+
+.hero-exp-rail-fill {
+  width: 100%;
+  height: 100%;
+  background: #8b7cff;
+  transform-origin: top;
+  transform: scaleY(0);
   will-change: transform;
 }
 
-.zoom-word {
-  position: relative;
-  display: inline-block;
+.hero-exp-head-card {
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(139, 124, 255, 0.55);
+  background: #11142a;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  will-change: transform, opacity;
+}
+
+.hero-exp-head-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.hero-exp-branch {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: #4ade80;
+}
+
+.hero-exp-date {
+  color: #9b99ba;
+}
+
+.hero-exp-role {
   font-family: "Inter", sans-serif;
-  font-weight: 800;
-  font-size: clamp(54px, 11vw, 152px);
-  letter-spacing: -0.04em;
-  line-height: 1;
+  font-size: 22px;
+  font-weight: 700;
   color: #eceafe;
-  transform-origin: center center;
-  transform: scale(calc(0.65 + var(--zp) * var(--zp) * 14));
-  opacity: clamp(0, min(calc(var(--zp) * 6), calc((0.88 - var(--zp)) * 4)), 1);
-  will-change: transform, opacity;
+  margin-bottom: 8px;
 }
 
-#experience {
-  --ep: 1;
+.hero-exp-role span {
+  color: #8b7cff;
+  font-weight: 500;
 }
 
-#experience .experience-container {
-  opacity: clamp(0.15, calc(0.15 + 0.85 * var(--ep)), 1);
-  transform: translateY(calc((1 - var(--ep)) * 36px));
-  will-change: transform, opacity;
+.hero-exp-note {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #9b99ba;
 }
 
-/* 2) Build-Loader Curtain Directly Over #projects */
-
-#projects {
-  --bp: 1;
-  position: relative;
+.hero-exp-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.loader-curtain-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: min(100vh, 100%);
-  z-index: 25;
-  pointer-events: none;
+.hero-exp-stat-tile {
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid #22264a;
+  background: #11142a;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: #0a0c1a;
-  border-radius: 0 0 32px 32px;
-  box-shadow: 0 40px 80px -24px rgba(0, 0, 0, 0.8);
-  transform: translateY(
-    calc(-105% * clamp(0, calc((var(--bp) - 0.5) / 0.5), 1))
-  );
-  opacity: clamp(0, calc((0.98 - var(--bp)) * 12), 1);
+  gap: 4px;
   will-change: transform, opacity;
 }
 
-.loader-hem {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  border-radius: 0 0 32px 32px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(139, 124, 255, 0.85),
-    transparent
-  );
+.hero-exp-stat-val {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 28px;
+  font-weight: 500;
+  color: #eceafe;
 }
 
-.loader-card {
+.hero-exp-stat-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: #9b99ba;
+}
+
+/* 2) Experience -> Projects "wire -> build -> cards" Bridge */
+
+.experience-bottom-fade {
+  position: relative;
+  z-index: 2;
+  height: 30vh;
+  margin-top: -10vh;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, #080a14 100%);
+}
+
+.ep-bridge-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+@media (min-width: 1024px) and (min-height: 700px) {
+  .ep-bridge-wrap .gallery-pin {
+    height: auto;
+  }
+
+  .ep-bridge-wrap .gallery-stick {
+    position: relative;
+    top: 0;
+    padding: 8px 0 24px;
+    gap: 16px;
+  }
+
+  .ep-bridge-wrap .projects-header-wrap {
+    padding: 72px 20px 10px;
+  }
+}
+
+.ep-bridge-wrap .glass-card,
+.ep-bridge-wrap .glass-surface {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.ep-bridge-wrap.is-scrubbing .ep-bridge-backdrop,
+.ep-bridge-wrap.is-scrubbing .ep-wire,
+.ep-bridge-wrap.is-scrubbing .ep-terminal,
+.ep-bridge-wrap.is-scrubbing .ep-progress-beam,
+.ep-bridge-wrap.is-scrubbing .ep-split-beam,
+.ep-bridge-wrap.is-scrubbing .ep-title-inner,
+.ep-bridge-wrap.is-scrubbing .ep-docked-chip,
+.ep-bridge-wrap.is-scrubbing .exp-card-bridge-slot,
+.ep-bridge-wrap.is-scrubbing .exp-card-strip {
+  will-change: transform, opacity;
+}
+
+.exp-card-bridge-slot {
+  --strip-scale: 1;
+  flex: 0 0 auto;
+  transform-origin: center top;
+}
+
+.exp-card-bridge-slot .exp-card-strip {
+  transform-origin: left;
+  transform: scaleX(var(--strip-scale, 1));
+}
+
+.ep-term-cmd-fixed {
+  display: inline-block;
+  width: 22ch;
+  white-space: nowrap;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.ep-term-log {
+  color: #8a8eb8;
+  font-variant-numeric: tabular-nums;
+  min-width: 26ch;
+}
+
+.ep-bridge-wrap .section-blueprint,
+.ep-bridge-wrap .projects-ambient {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18vh);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18vh);
+}
+
+.ep-bridge-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(to bottom, transparent 0%, #080a14 20vh);
+  pointer-events: none;
+}
+
+.ep-wire-wrap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 140px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.ep-wire {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, #8b7cff, rgba(139, 124, 255, 0.25));
+  transform-origin: top;
+  will-change: transform, opacity;
+}
+
+.ep-morph-stage {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
   width: 100%;
   max-width: 460px;
+  padding: 0 20px;
+  z-index: 12;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+
+.projects-header-wrap {
+  position: relative;
+  z-index: 2;
+}
+
+.ep-bridge-wrap.is-scrubbing .projects-subtitle {
+  opacity: 0.15;
+}
+
+.ep-cta-morph {
+  position: absolute;
+  top: 0;
+  padding: 16px 24px;
+  border-radius: 14px;
+  border: 1px dashed rgba(139, 124, 255, 0.45);
+  background: rgba(17, 20, 42, 0.85);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13.5px;
+  color: #eceafe;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.ep-cta-morph strong {
+  color: #8b7cff;
+}
+
+.ep-terminal {
+  width: 100%;
   border-radius: 14px;
   border: 1px solid #2a2f58;
   background: #0d1020;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
-  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  overflow: visible;
+  position: relative;
+  contain: layout;
 }
 
-.loader-card-bar {
+.ep-term-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
   background: #11142a;
   border-bottom: 1px solid #22264a;
+  border-radius: 14px 14px 0 0;
 }
 
-.loader-dots {
+.ep-term-dots {
   display: flex;
   align-items: center;
   gap: 7px;
 }
 
-.loader-dot {
+.ep-term-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
 }
 
-.loader-dot-r {
+.ep-dot-r {
   background: #ff5f56;
 }
 
-.loader-dot-y {
+.ep-dot-y {
   background: #ffbd2e;
 }
 
-.loader-dot-g {
+.ep-dot-g {
   background: #27c93f;
 }
 
-.loader-card-title {
+.ep-term-title {
   font-family: "JetBrains Mono", monospace;
   font-size: 12px;
   color: #9b99ba;
 }
 
-.loader-card-spacer {
+.ep-term-spacer {
   width: 40px;
 }
 
-.loader-card-body {
-  padding: 18px 20px 22px;
+.ep-term-body {
+  padding: 16px 18px 20px;
   font-family: "JetBrains Mono", monospace;
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.65;
   color: #d6d9f5;
 }
 
-.loader-prompt {
+.ep-term-prompt {
   color: #4ade80;
 }
 
-.loader-log {
+.ep-term-caret {
+  display: inline-block;
+  width: 7px;
+  height: 1em;
+  vertical-align: -0.12em;
+  margin-left: 2px;
+  background: #8b7cff;
+  animation: caretBlink 1.1s steps(1) infinite;
+}
+
+.ep-term-log {
   color: #8a8eb8;
 }
 
-.loader-log-ready {
+.ep-term-ready {
   color: #4ade80;
-  opacity: clamp(0, calc((var(--bp) - 0.38) / 0.12), 1);
-  will-change: opacity;
 }
 
-.loader-progress-track {
-  margin-top: 14px;
+.ep-progress-track {
+  margin-top: 12px;
   height: 3px;
   width: 100%;
   border-radius: 999px;
@@ -183,14 +525,63 @@
   overflow: hidden;
 }
 
-.loader-progress-fill {
+.ep-progress-beam {
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, #8b7cff, #4ade80);
+  background: linear-gradient(90deg, #f59e0b, #4ade80, #8b7cff);
   transform-origin: left;
-  transform: scaleX(clamp(0, calc(var(--bp) / 0.48), 1));
   will-change: transform;
 }
+
+.ep-split-beams {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ep-split-beam {
+  position: absolute;
+  left: -60px;
+  top: 0;
+  width: 120px;
+  height: 3px;
+  border-radius: 999px;
+  will-change: transform, opacity;
+}
+
+.ep-title-mask {
+  overflow: hidden;
+}
+
+.ep-title-inner {
+  display: inline-block;
+  will-change: transform;
+}
+
+.ep-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ep-docked-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  background: rgba(74, 222, 128, 0.1);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: #4ade80;
+  will-change: transform, opacity;
+}
+
+/* Removed duplicate preview cards — beams now target actual ProjectGallery cards */
 
 /* 3) Falling Letters Directly on #skills Heading */
 
@@ -207,19 +598,34 @@
   will-change: transform, opacity;
 }
 
-/* Mobile (< 900px) & Reduced Motion */
+/* Normal-flow fallbacks (< 1024px, < 700px height, or reduced motion) */
 
-@media (max-width: 900px) {
-  .zoom-overlay,
-  .loader-curtain-overlay {
+@media (max-width: 1023px), (max-height: 699px) {
+  .hero-glow-exp,
+  .code-card-gitlog,
+  .code-card-term-strip,
+  .hero-exp-stage,
+  .ep-wire-wrap,
+  .ep-morph-stage,
+  .ep-docked-chip {
     display: none;
   }
 
-  #experience .experience-container {
-    opacity: 1;
-    transform: none;
+  .experience-bottom-fade {
+    display: none;
   }
 
+  .projects-section {
+    margin-top: 0;
+    background: #080a14;
+  }
+
+  .ep-bridge-backdrop {
+    opacity: 1 !important;
+  }
+}
+
+@media (max-width: 900px) {
   .falling-char {
     transform: none;
     opacity: 1;
@@ -227,18 +633,40 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zoom-overlay,
-  .loader-curtain-overlay {
+  .hero-glow-exp,
+  .code-card-gitlog,
+  .code-card-term-strip,
+  .hero-exp-stage,
+  .ep-wire-wrap,
+  .ep-morph-stage,
+  .ep-docked-chip,
+  .experience-bottom-fade {
     display: none;
   }
 
-  #experience .experience-container {
+  .projects-section {
+    margin-top: 0;
+    background: #080a14;
+  }
+
+  .ep-bridge-backdrop {
     opacity: 1 !important;
-    transform: none !important;
   }
 
   .falling-char {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+
+/* 4) Education Enhancements */
+
+.edu-stats-grid {
+  perspective: 900px;
+}
+
+.edu-stat-number {
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch;
 }

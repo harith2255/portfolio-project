@@ -7,7 +7,7 @@ function prefersReducedMotion() {
 
 /**
  * StrictMode-safe terminal boot typewriter.
- * Types cmd1 -> pauses 260ms -> shows output -> types cmd2 -> pauses 250ms -> ready.
+ * Runs quickly (~650ms) and keeps form inputs immediately usable.
  */
 export function useTerminalTypewriter(isLive, boot) {
   const reducedOnMount = prefersReducedMotion();
@@ -18,7 +18,6 @@ export function useTerminalTypewriter(isLive, boot) {
   const [cmd2Text, setCmd2Text] = useState(() =>
     reducedOnMount ? boot.cmd2 : ""
   );
-  const [ready, setReady] = useState(() => reducedOnMount);
   const hasStartedRef = useRef(reducedOnMount);
 
   useEffect(() => {
@@ -29,7 +28,6 @@ export function useTerminalTypewriter(isLive, boot) {
       setCmd1Text(boot.cmd1);
       setShowOutput(true);
       setCmd2Text(boot.cmd2);
-      setReady(true);
       return undefined;
     }
 
@@ -57,25 +55,21 @@ export function useTerminalTypewriter(isLive, boot) {
             window.clearInterval(intervalId);
             resolve();
           }
-        }, 24);
+        }, 14);
         timers.push(intervalId);
       });
 
     (async () => {
-      await wait(450);
+      await wait(120);
       if (cancelled) return;
       await typeText(boot.cmd1, setCmd1Text);
       if (cancelled) return;
-      await wait(260);
-      if (cancelled) return;
-      setShowOutput(true);
       await wait(120);
       if (cancelled) return;
+      setShowOutput(true);
+      await wait(80);
+      if (cancelled) return;
       await typeText(boot.cmd2, setCmd2Text);
-      if (cancelled) return;
-      await wait(250);
-      if (cancelled) return;
-      setReady(true);
     })();
 
     return () => {
@@ -84,12 +78,8 @@ export function useTerminalTypewriter(isLive, boot) {
         window.clearTimeout(id);
         window.clearInterval(id);
       });
-      if (!ready) {
-        hasStartedRef.current = false;
-      }
     };
-  }, [isLive, boot.cmd1, boot.cmd2, ready]);
+  }, [isLive, boot.cmd1, boot.cmd2]);
 
-  return { cmd1Text, showOutput, cmd2Text, ready };
+  return { cmd1Text, showOutput, cmd2Text, ready: true };
 }
-

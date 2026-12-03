@@ -1,10 +1,10 @@
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-const Odometer = ({ year }) => {
+const Odometer = ({ year, odoRef }) => {
   const chars = String(year).padStart(4, "0").slice(-4).split("");
 
   return (
-    <div className="edu-odometer" aria-hidden="true">
+    <div ref={odoRef} className="edu-odometer" aria-hidden="true">
       {chars.map((char, idx) => {
         const digit = Number(char) || 0;
         return (
@@ -27,4 +27,3 @@ const Odometer = ({ year }) => {
 };
 
 export default Odometer;
-

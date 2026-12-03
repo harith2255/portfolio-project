@@ -12,6 +12,7 @@ const TABS = [
 
 const NavTabs = () => {
   const progressFillRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState(() => {
     if (typeof window !== "undefined" && window.location.hash) {
       const hashId = window.location.hash.slice(1);
@@ -83,24 +84,47 @@ const NavTabs = () => {
       window.requestAnimationFrame(updateActiveTab);
     };
 
+    const handleNavOverride = (event) => {
+      if (event.detail && TABS.some((tab) => tab.id === event.detail)) {
+        setActiveId(event.detail);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+
+    const handleResizeClose = () => {
+      if (window.innerWidth > 768) setMenuOpen(false);
+    };
+
     updateActiveTab();
     const initialSyncTimer = window.setTimeout(updateActiveTab, 120);
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
+    window.addEventListener("resize", handleResizeClose, { passive: true });
     window.addEventListener("hashchange", handleHashChange);
+    window.addEventListener("keydown", handleEscape);
+    window.addEventListener("nav:set-active", handleNavOverride);
 
     return () => {
       window.clearTimeout(initialSyncTimer);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
+      window.removeEventListener("resize", handleResizeClose);
       window.removeEventListener("hashchange", handleHashChange);
+      window.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("nav:set-active", handleNavOverride);
     };
   }, []);
 
+  const activeTab = TABS.find((t) => t.id === activeId) || TABS[0];
+
   return (
     <nav className="editor-nav" aria-label="Primary navigation">
+      {/* Desktop Editor Tabs */}
       <div className="editor-tabs" role="list">
         {TABS.map((tab) => {
           const isActive = activeId === tab.id;
@@ -121,6 +145,82 @@ const NavTabs = () => {
           );
         })}
       </div>
+
+      {/* Mobile Compact Bar + Smooth Hamburger */}
+      <div className="editor-mobile-bar">
+        <span className="editor-mobile-active">
+          <span className="editor-tab-chevron" aria-hidden="true">
+            ›
+          </span>
+          <span>{activeTab.label}</span>
+        </span>
+
+        <button
+          type="button"
+          className={`editor-hamburger ${menuOpen ? "is-open" : ""}`}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-nav-drawer"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          <span className="ham-line ham-line-1" aria-hidden="true" />
+          <span className="ham-line ham-line-2" aria-hidden="true" />
+          <span className="ham-line ham-line-3" aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Mobile Command-Palette Overlay */}
+      <div
+        id="mobile-nav-drawer"
+        className={`editor-mobile-drawer ${menuOpen ? "is-open" : ""}`}
+        aria-hidden={!menuOpen}
+      >
+        <div className="editor-mobile-header" aria-hidden="true">
+          <span className="editor-mobile-path">~/portfolio/routes</span>
+          <span className="editor-mobile-hint">select file</span>
+        </div>
+
+        <div className="editor-mobile-list">
+          {TABS.map((tab, idx) => {
+            const isActive = activeId === tab.id;
+            const indexLabel = String(idx + 1).padStart(2, "0");
+            return (
+              <a
+                key={tab.id}
+                href={tab.href}
+                tabIndex={menuOpen ? 0 : -1}
+                style={{ "--mi": idx }}
+                aria-current={isActive ? "page" : undefined}
+                className={`editor-mobile-link ${isActive ? "is-active" : ""}`}
+                onClick={() => {
+                  setActiveId(tab.id);
+                  setMenuOpen(false);
+                }}
+              >
+                <span className="editor-mobile-index" aria-hidden="true">
+                  {indexLabel}
+                </span>
+                <span className="editor-tab-chevron" aria-hidden="true">
+                  ›
+                </span>
+                <span className="editor-mobile-label">{tab.label}</span>
+                <span className="editor-mobile-tag" aria-hidden="true">
+                  {isActive ? "active" : `#${tab.id}`}
+                </span>
+              </a>
+            );
+          })}
+        </div>
+
+        <div className="editor-mobile-footer" aria-hidden="true">
+          <span className="editor-mobile-status">
+            <span className="editor-mobile-dot" />
+            Available for full-stack roles
+          </span>
+          <span className="editor-mobile-esc">tap to jump</span>
+        </div>
+      </div>
+
       <div className="nav-scroll-progress" aria-hidden="true">
         <div ref={progressFillRef} className="nav-scroll-progress-fill" />
       </div>

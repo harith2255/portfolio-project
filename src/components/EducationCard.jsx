@@ -39,10 +39,17 @@ const StageIcon = ({ type }) => {
   );
 };
 
-const EducationCard = ({ card, isActive, setCardRef }) => {
+const EducationCard = ({
+  card,
+  isActive,
+  setCardRef,
+  ringFgRef,
+  gsapControlled = false,
+}) => {
   const localRef = useRef(null);
   const [jsReady, setJsReady] = useState(false);
-  const isRevealed = useScrollReveal(localRef, { threshold: 0.9 });
+  const scrollRevealed = useScrollReveal(localRef, { threshold: 0.9 });
+  const isRevealed = gsapControlled ? true : scrollRevealed;
 
   useEffect(() => {
     if (!prefersReducedMotion()) {
@@ -153,6 +160,7 @@ const EducationCard = ({ card, isActive, setCardRef }) => {
                 className="edu-ring-bg"
               />
               <circle
+                ref={ringFgRef}
                 cx="22"
                 cy="22"
                 r="18"

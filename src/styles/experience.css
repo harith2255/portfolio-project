@@ -615,7 +615,7 @@
 
 @media (max-width: 600px) {
   .experience-container {
-    padding: 68px 16px 64px;
+    padding: 64px 16px 56px;
   }
 
   .exp-job-card {
@@ -624,6 +624,15 @@
 
   .exp-domains-grid {
     grid-template-columns: 1fr;
+  }
+
+  .exp-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .timeline-entry {
+    padding-left: 34px;
   }
 }
 

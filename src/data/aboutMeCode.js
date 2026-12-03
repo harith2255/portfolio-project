@@ -1,6 +1,6 @@
 /**
  * Syntax-tokenized code lines for the Hero CodeCard.
- * Token types: keyword, property, type, string, punctuation, plain.
+ * Synced with Skills section and Harith-kp-resume.pdf, sized for laptop viewports.
  */
 export const ABOUT_ME_LINES = [
   [
@@ -36,7 +36,7 @@ export const ABOUT_ME_LINES = [
     { text: "role", type: "property" },
     { text: ":", type: "punctuation" },
     { text: " ", type: "plain" },
-    { text: '"MERN Stack Developer"', type: "string" },
+    { text: '"Full Stack Developer"', type: "string" },
     { text: ",", type: "punctuation" },
   ],
   [
@@ -52,27 +52,37 @@ export const ABOUT_ME_LINES = [
     { text: ":", type: "punctuation" },
     { text: " ", type: "plain" },
     { text: "[", type: "punctuation" },
+    { text: '"TypeScript"', type: "string" },
+    { text: ", ", type: "punctuation" },
     { text: '"JavaScript"', type: "string" },
     { text: ", ", type: "punctuation" },
-    { text: '"HTML"', type: "string" },
-    { text: ", ", type: "punctuation" },
-    { text: '"CSS"', type: "string" },
+    { text: '"SQL"', type: "string" },
     { text: "]", type: "punctuation" },
     { text: ",", type: "punctuation" },
   ],
   [
     { text: "    ", type: "plain" },
-    { text: "frameworks", type: "property" },
+    { text: "frontend", type: "property" },
     { text: ":", type: "punctuation" },
     { text: " ", type: "plain" },
     { text: "[", type: "punctuation" },
     { text: '"React"', type: "string" },
     { text: ", ", type: "punctuation" },
+    { text: '"Tailwind CSS"', type: "string" },
+    { text: ", ", type: "punctuation" },
+    { text: '"Vite"', type: "string" },
+    { text: "]", type: "punctuation" },
+    { text: ",", type: "punctuation" },
+  ],
+  [
+    { text: "    ", type: "plain" },
+    { text: "backend", type: "property" },
+    { text: ":", type: "punctuation" },
+    { text: " ", type: "plain" },
+    { text: "[", type: "punctuation" },
     { text: '"Node.js"', type: "string" },
     { text: ", ", type: "punctuation" },
     { text: '"Express.js"', type: "string" },
-    { text: ", ", type: "punctuation" },
-    { text: '"TailwindCSS"', type: "string" },
     { text: "]", type: "punctuation" },
     { text: ",", type: "punctuation" },
   ],
@@ -82,7 +92,19 @@ export const ABOUT_ME_LINES = [
     { text: ":", type: "punctuation" },
     { text: " ", type: "plain" },
     { text: "[", type: "punctuation" },
+    { text: '"PostgreSQL"', type: "string" },
+    { text: ", ", type: "punctuation" },
     { text: '"MongoDB"', type: "string" },
+    { text: "]", type: "punctuation" },
+    { text: ",", type: "punctuation" },
+  ],
+  [
+    { text: "    ", type: "plain" },
+    { text: "cloud", type: "property" },
+    { text: ":", type: "punctuation" },
+    { text: " ", type: "plain" },
+    { text: "[", type: "punctuation" },
+    { text: '"AWS (ECS, RDS, SES, IAM, Amplify)"', type: "string" },
     { text: "]", type: "punctuation" },
     { text: ",", type: "punctuation" },
   ],
@@ -145,4 +167,3 @@ export const ABOUT_ME_LINES = [
     { text: ";", type: "punctuation" },
   ],
 ];
-

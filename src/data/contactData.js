@@ -1,14 +1,16 @@
 export const CONTACT_CONFIG = {
-  headlineLines: ["Have a project", "in mind?", "Let’s talk."],
-  headlineAria: "Have a project in mind? Let’s talk.",
-  lead: "I’m open to full-stack roles and client projects. Send a message and I’ll get back to you.",
+  headlineLines: ["Open to", "Full-Stack Roles.", "Let’s connect."],
+  headlineAria: "Open to Full-Stack Roles. Let’s connect.",
+  lead: "Full Stack Developer building production ERP, HRM & CRM platforms with Node.js, PostgreSQL, React, and AWS. Available for full-time roles.",
   availability: "Available for hire",
+  logistics: "Thrissur, India · Remote / Relocation",
+  email: "harithpradeepan@gmail.com",
   links: [
     {
-      label: "GitHub",
-      arrow: "↗",
-      href: "https://github.com/harith2255",
-      external: true,
+      label: "Resume (.pdf)",
+      arrow: "↓",
+      href: "/Harith-kp-resume.pdf",
+      download: true,
     },
     {
       label: "LinkedIn",
@@ -17,37 +19,74 @@ export const CONTACT_CONFIG = {
       external: true,
     },
     {
-      label: "Instagram",
+      label: "GitHub",
       arrow: "↗",
-      href: "https://www.instagram.com/__hxrithh__",
+      href: "https://github.com/harith2255",
       external: true,
     },
+  ],
+  presets: [
     {
-      label: "Resume (.pdf)",
-      arrow: "↓",
-      href: "/Harith-kp-resume.pdf",
-      download: true,
+      label: "Hiring / Interview",
+      message:
+        "Hi Harith, we'd like to discuss a Full Stack / MERN role with our team.",
+    },
+    {
+      label: "Tech Screen",
+      message:
+        "Hi Harith, sharing details for an engineering interview / technical round.",
+    },
+    {
+      label: "Project Inquiry",
+      message:
+        "Hi Harith, reaching out regarding a full-stack build or collaboration.",
     },
   ],
-  terminalTitle: "contact.sh",
-  boot: {
-    cmd1: "git checkout -b new-message",
-    output: "Switched to a new branch 'new-message'",
-    cmd2: "vim message.txt",
-  },
-  submitLabel: "git push origin message",
-  pushingLabel: "pushing…",
-  pushedLabel: "pushed ✓",
-  pushLogs: [
-    "Counting objects: 100%, done.",
-    "Compressing message: 100%, done.",
-    "Writing objects: 100%, done.",
+  terminalTitle: "harith.sh — interactive cli",
+  cliShortcuts: [
+    "whoami",
+    "experience",
+    "stack",
+    "availability",
+    "resume",
+    "contact",
+    "clear",
   ],
-  successLog: "✓ pushed to origin/message",
-  errorLog: "error: push failed, please try again or email me directly",
+  cliCommands: {
+    whoami: [
+      "Harith K P · Full Stack Developer @ Design-Pods",
+      "Building production ERP, HRM & CRM systems across the GCC & India.",
+    ],
+    experience: [
+      "HEAD -> main  Full Stack Developer @ Design-Pods (Nov 2025 – Present)",
+      "a4f9c2e       MERN Stack Intern @ Design-Pods (Aug – Sep 2025)",
+    ],
+    stack: [
+      "frontend : React, TypeScript, Vite, Tailwind CSS",
+      "backend  : Node.js, Express.js, PostgreSQL, MongoDB",
+      "cloud    : AWS (EC2/Fargate, RDS, SES, IAM, Amplify)",
+    ],
+    availability: [
+      "status   : Available for hire (Full-Stack / MERN roles)",
+      "location : Thrissur, India · Remote or Relocation ready",
+      "response : Usually within 24 hours",
+    ],
+    help: [
+      "commands : whoami, experience, stack, availability, resume, contact, clear",
+      "tip      : Use ↑/↓ for history or Tab to autocomplete.",
+    ],
+  },
   footer: {
+    location: "Thrissur, IN",
+    quickLinks: [
+      { label: "home.tsx", href: "#home" },
+      { label: "experience.tsx", href: "#experience" },
+      { label: "projects.tsx", href: "#projects" },
+      { label: "skills.tsx", href: "#skills" },
+      { label: "education.tsx", href: "#education" },
+    ],
     copyright: "© 2026 Harith K P",
-    backToTop: "back to top ↑",
+    colophon: "React · GSAP · Lenis",
+    backToTop: "back to top",
   },
 };
-

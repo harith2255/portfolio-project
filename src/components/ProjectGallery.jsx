@@ -5,21 +5,63 @@ import ProjectCard from "./ProjectCard";
 
 const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
-const ProjectGallery = () => {
+function isDesktopGsapActive() {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return (
+    window.matchMedia("(min-width: 1024px)").matches &&
+    window.matchMedia("(min-height: 700px)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+const ProjectGallery = ({
+  bridgeSlotRefs,
+  trackRefExternal,
+  progressRefExternal,
+  counterRefExternal,
+  galleryCardRefsExternal,
+}) => {
   const pinRef = useRef(null);
-  const trackRef = useRef(null);
+  const internalTrackRef = useRef(null);
   const parallaxRef = useRef(null);
-  const progressRef = useRef(null);
-  const counterRef = useRef(null);
+  const internalProgressRef = useRef(null);
+  const internalCounterRef = useRef(null);
   const cardRefs = useRef([]);
   const lastActiveRef = useRef(-1);
 
+  const assignTrackRef = useCallback(
+    (el) => {
+      internalTrackRef.current = el;
+      if (trackRefExternal) trackRefExternal.current = el;
+    },
+    [trackRefExternal]
+  );
+
+  const assignProgressRef = useCallback(
+    (el) => {
+      internalProgressRef.current = el;
+      if (progressRefExternal) progressRefExternal.current = el;
+    },
+    [progressRefExternal]
+  );
+
+  const assignCounterRef = useCallback(
+    (el) => {
+      internalCounterRef.current = el;
+      if (counterRefExternal) counterRefExternal.current = el;
+    },
+    [counterRefExternal]
+  );
+
   const updateGallery = useCallback(() => {
+    // On desktop >=1024x700, Projects.jsx GSAP timeline drives the sideways slide
+    if (isDesktopGsapActive() && trackRefExternal) return;
+
     const pinEl = pinRef.current;
-    const trackEl = trackRef.current;
+    const trackEl = internalTrackRef.current;
     const parallaxEl = parallaxRef.current;
-    const progressEl = progressRef.current;
-    const counterEl = counterRef.current;
+    const progressEl = internalProgressRef.current;
+    const counterEl = internalCounterRef.current;
     const cards = cardRefs.current.filter(Boolean);
 
     if (!pinEl || !trackEl || cards.length === 0) return;
@@ -29,7 +71,7 @@ const ProjectGallery = () => {
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (reduced) {
+    if (reduced || window.innerWidth < 1024 || window.innerHeight < 700) {
       trackEl.style.transform = "";
       if (parallaxEl) parallaxEl.style.transform = "";
       if (progressEl) progressEl.style.transform = "";
@@ -90,7 +132,7 @@ const ProjectGallery = () => {
       lastActiveRef.current = closestIndex;
       counterEl.textContent = `${closestIndex + 1} / ${SHIPPED_PROJECTS.length}`;
     }
-  }, []);
+  }, [trackRefExternal]);
 
   useRafScroll(updateGallery);
 
@@ -111,7 +153,7 @@ const ProjectGallery = () => {
             <span>{GALLERY_META.commandText}</span>
           </p>
           <span
-            ref={counterRef}
+            ref={assignCounterRef}
             className="gallery-counter"
             aria-live="polite"
             aria-label="Current project card"
@@ -120,20 +162,30 @@ const ProjectGallery = () => {
           </span>
         </div>
 
-        <div ref={trackRef} className="gallery-track">
+        <div ref={assignTrackRef} className="gallery-track">
           {SHIPPED_PROJECTS.map((project, index) => (
             <ProjectCard
               key={project.id}
               project={project}
               setCardRef={(el) => {
                 cardRefs.current[index] = el;
+                if (galleryCardRefsExternal) {
+                  galleryCardRefsExternal.current[index] = el;
+                }
               }}
+              setBridgeSlotRef={
+                bridgeSlotRefs && index < 3
+                  ? (el) => {
+                      bridgeSlotRefs.current[index] = el;
+                    }
+                  : undefined
+              }
             />
           ))}
         </div>
 
         <div className="gallery-progress" aria-hidden="true">
-          <div ref={progressRef} className="gallery-progress-fill" />
+          <div ref={assignProgressRef} className="gallery-progress-fill" />
         </div>
       </div>
     </div>

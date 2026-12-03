@@ -5,8 +5,8 @@ import Projects from "./components/Projects";
 import Skills from "./components/Skills";
 import Education from "./components/Education";
 import PageShell from "./components/PageShell";
-import ZoomExperience from "./components/ZoomExperience";
 import { useDirectTransitions } from "./hooks/useDirectTransitions";
+import { useLenis } from "./hooks/useLenis";
 import "./styles/transitions.css";
 import { useEffect, useState } from "react";
 import emailjs from "@emailjs/browser";
@@ -14,6 +14,7 @@ import emailjs from "@emailjs/browser";
 function App() {
   const [isLoaded, setIsLoaded] = useState(false);
 
+  useLenis();
   useDirectTransitions();
 
   useEffect(() => {
@@ -36,7 +37,6 @@ function App() {
 
         <Education />
       </PageShell>
-      <ZoomExperience />
     </div>
   );
 }

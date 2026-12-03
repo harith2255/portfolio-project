@@ -4,9 +4,9 @@
   position: relative;
   z-index: 2;
   isolation: isolate;
-  background: #080a14;
+  background: transparent;
   color: #eceafe;
-  border-top: 1px solid #22264a;
+  margin-top: -20vh;
   overflow-x: clip;
 }
 
@@ -167,14 +167,14 @@
 
 .projects-section .gallery-stick {
   position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
+  top: 64px;
+  height: auto;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 22px;
+  justify-content: flex-start;
+  padding: 20px 0 36px;
+  gap: 20px;
 }
 
 .projects-section .gallery-header {
@@ -585,13 +585,46 @@
   }
 }
 
-@media (max-width: 600px) {
-  .projects-header-wrap {
-    padding: 68px 16px 16px;
+@media (max-width: 1023px), (max-height: 699px) {
+  .projects-section .gallery-pin {
+    height: auto;
   }
 
-  .projects-personal-wrap {
-    padding: 32px 16px 64px;
+  .projects-section .gallery-stick {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding: 12px 0 40px;
+    gap: 16px;
+  }
+
+  .projects-section .gallery-track {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+    transform: none !important;
+  }
+
+  .projects-section .gallery-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .projects-section .exp-project-card {
+    scroll-snap-align: center;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .projects-section .gallery-progress {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .projects-header-wrap {
+    padding: 60px 16px 12px;
   }
 }
 

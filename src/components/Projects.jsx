@@ -1,56 +1,313 @@
-import { useCallback, useState } from "react";
-import { AnimatePresence, motion as Motion, useReducedMotion } from "framer-motion";
-import {
-  FaCode,
-  FaExternalLinkAlt,
-  FaGithub,
-  FaTerminal,
-} from "react-icons/fa";
-import {
-  PERSONAL_PROJECTS,
-  PROJECTS_HEADER,
-  SHIPPED_PROJECTS,
-} from "../data/projectsData";
-import BuildLoaderCurtain from "./BuildLoaderCurtain";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { FaTerminal } from "react-icons/fa";
+import { PROJECTS_HEADER, SHIPPED_PROJECTS } from "../data/projectsData";
 import ProjectGallery from "./ProjectGallery";
 import "../styles/projects.css";
 
-const EASE = [0.22, 1, 0.36, 1];
+gsap.registerPlugin(ScrollTrigger);
 
-const FILTERS = [
-  {
-    id: "all",
-    label: "All Projects",
-    count: SHIPPED_PROJECTS.length + PERSONAL_PROJECTS.length,
-  },
-  {
-    id: "shipped",
-    label: "Shipped @ Design-Pods",
-    count: SHIPPED_PROJECTS.length,
-  },
-  {
-    id: "personal",
-    label: "Personal Builds",
-    count: PERSONAL_PROJECTS.length,
-  },
-];
-
-const handleCardGlow = (event) => {
-  const el = event.currentTarget;
-  const rect = el.getBoundingClientRect();
-  el.style.setProperty("--px", `${event.clientX - rect.left}px`);
-  el.style.setProperty("--py", `${event.clientY - rect.top}px`);
-};
+const BEAM_COLORS = ["#f59e0b", "#4ade80", "#8b7cff"];
 
 const Projects = () => {
-  const [filter, setFilter] = useState("all");
-  const prefersReduced = useReducedMotion();
+  const bridgeRef = useRef(null);
+  const backdropRef = useRef(null);
+  const wireRef = useRef(null);
+  const terminalRef = useRef(null);
+  const typedCmdRef = useRef(null);
+  const modulesCountRef = useRef(null);
+  const bundleReadyRef = useRef(null);
+  const progressBeamRef = useRef(null);
+  const splitBeamRefs = useRef([]);
+  const bridgeSlotRefs = useRef([]);
+  const trackRef = useRef(null);
+  const progressRef = useRef(null);
+  const counterRef = useRef(null);
+  const galleryCardRefs = useRef([]);
+  const dockedChipRef = useRef(null);
+  const titleInnerRef = useRef(null);
+  const tabSwitchedRef = useRef(false);
 
-  const showShipped = filter === "all" || filter === "shipped";
-  const showPersonal = filter === "all" || filter === "personal";
+  // GSAP ScrollTrigger: unified "wire -> build -> cards -> sideways slide"
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
 
-  const onFilterChange = useCallback((next) => {
-    setFilter(next);
+    let cancelled = false;
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      "(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const bridgeEl = bridgeRef.current;
+        const expContainer = document.querySelector(
+          "#experience .experience-container"
+        );
+        if (!bridgeEl) return undefined;
+
+        const cards = bridgeSlotRefs.current.filter(Boolean);
+        const beams = splitBeamRefs.current.filter(Boolean);
+        const modProxy = { count: 0 };
+        let lastModCount = -1;
+
+        const headerWrapEl = bridgeEl.querySelector(".projects-header-wrap");
+
+        gsap.set(backdropRef.current, { opacity: 0 });
+        gsap.set(wireRef.current, { scaleY: 0, opacity: 1 });
+        gsap.set(terminalRef.current, { opacity: 1, scale: 1, y: 0 });
+        gsap.set(typedCmdRef.current, { clipPath: "inset(0 100% 0 0)" });
+        gsap.set(progressBeamRef.current, { scaleX: 0 });
+        gsap.set(bundleReadyRef.current, { opacity: 0 });
+        gsap.set(beams, { opacity: 0, x: 0, y: 0, scaleX: 0.3 });
+        gsap.set(cards, { opacity: 0.25, y: 28, scale: 0.95 });
+        cards.forEach((c) => c.style.setProperty("--strip-scale", "0"));
+        if (headerWrapEl) gsap.set(headerWrapEl, { opacity: 0 });
+        gsap.set(dockedChipRef.current, { opacity: 0, scale: 0.85 });
+        gsap.set(titleInnerRef.current, { yPercent: 110 });
+
+        if (modulesCountRef.current) {
+          modulesCountRef.current.textContent = "transforming 0 modules...";
+        }
+
+        let beamTargets = [
+          { x: -240, y: 140 },
+          { x: 0, y: 140 },
+          { x: 240, y: 140 },
+        ];
+        let cachedMaxShift = 0;
+        let cachedCardOffsets = [];
+        let lastClosestIdx = -1;
+
+        const computeGeometry = () => {
+          const termEl = terminalRef.current;
+          if (termEl) {
+            const tRect = termEl.getBoundingClientRect();
+            const originX = tRect.left + tRect.width / 2;
+            const originY = tRect.bottom - 18;
+            beamTargets = cards.map((cardEl) => {
+              const cRect = cardEl.getBoundingClientRect();
+              return {
+                x: cRect.left + cRect.width / 2 - originX,
+                y: cRect.top - originY,
+              };
+            });
+          }
+
+          const gCards = galleryCardRefs.current.filter(Boolean);
+          if (gCards.length > 0) {
+            const first = gCards[0];
+            const last = gCards[gCards.length - 1];
+            const vw = window.innerWidth;
+            cachedMaxShift = Math.max(
+              0,
+              last.offsetLeft + last.offsetWidth + first.offsetLeft - vw
+            );
+            cachedCardOffsets = gCards.map(
+              (c) => c.offsetLeft + c.offsetWidth / 2
+            );
+          }
+        };
+
+        computeGeometry();
+
+        const updateGalleryFocus = (q) => {
+          const gCards = galleryCardRefs.current.filter(Boolean);
+          if (gCards.length === 0) return;
+          const vw = window.innerWidth;
+          const shift = -q * cachedMaxShift;
+          const vpCenter = vw / 2;
+          let closest = 0;
+          let minDist = Infinity;
+
+          cachedCardOffsets.forEach((centerOffset, idx) => {
+            const cardCenterX = centerOffset + shift;
+            const dist = Math.abs(cardCenterX - vpCenter);
+            const k = Math.max(0, Math.min(1, 1 - dist / (vw * 0.6)));
+            gCards[idx].style.setProperty("--k", k.toFixed(4));
+            if (dist < minDist) {
+              minDist = dist;
+              closest = idx;
+            }
+          });
+
+          if (counterRef.current && lastClosestIdx !== closest) {
+            lastClosestIdx = closest;
+            counterRef.current.textContent = `${closest + 1} / ${gCards.length}`;
+          }
+        };
+
+        updateGalleryFocus(0);
+
+        // Phase A: Entrance build & blend WHILE scrolling into #projects (top 85% -> top top)
+        const enterTl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: bridgeEl,
+            start: "top 85%",
+            end: "top top",
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+            onRefresh: computeGeometry,
+            onToggle: ({ isActive }) => {
+              bridgeEl.classList.toggle("is-scrubbing", isActive);
+            },
+            onUpdate: (self) => {
+              if (self.progress >= 0.78 && !tabSwitchedRef.current) {
+                tabSwitchedRef.current = true;
+                window.dispatchEvent(
+                  new CustomEvent("nav:set-active", { detail: "projects" })
+                );
+              } else if (self.progress < 0.75 && tabSwitchedRef.current) {
+                tabSwitchedRef.current = false;
+              }
+            },
+          },
+        });
+
+        if (expContainer) {
+          enterTl.fromTo(
+            expContainer,
+            { opacity: 1, scale: 1 },
+            { opacity: 0.35, scale: 0.96, duration: 0.45, immediateRender: false },
+            0
+          );
+        }
+
+        enterTl
+          .to(wireRef.current, { scaleY: 1, duration: 0.2 }, 0)
+          .to(typedCmdRef.current, { clipPath: "inset(0 0% 0 0)", duration: 0.35 }, 0.05)
+          .to(progressBeamRef.current, { scaleX: 1, duration: 0.45 }, 0.05)
+          .to(
+            modProxy,
+            {
+              count: 48,
+              duration: 0.42,
+              onUpdate: () => {
+                const next = Math.round(modProxy.count);
+                if (next !== lastModCount && modulesCountRef.current) {
+                  lastModCount = next;
+                  modulesCountRef.current.textContent = `transforming ${next} modules...`;
+                }
+              },
+            },
+            0.06
+          )
+          .to(cards, { opacity: 0.6, duration: 0.3, stagger: 0.03 }, 0.15)
+          .to(bundleReadyRef.current, { opacity: 1, duration: 0.08 }, 0.48)
+          .to(wireRef.current, { opacity: 0, duration: 0.1 }, 0.5)
+          .to(backdropRef.current, { opacity: 1, duration: 0.3 }, 0.45);
+
+        beams.forEach((beamEl, idx) => {
+          enterTl
+            .to(
+              beamEl,
+              {
+                opacity: 1,
+                x: () => beamTargets[idx]?.x ?? 0,
+                y: () => beamTargets[idx]?.y ?? 140,
+                scaleX: 1,
+                duration: 0.2,
+              },
+              0.5 + idx * 0.03
+            )
+            .to(beamEl, { opacity: 0, duration: 0.06 }, 0.7 + idx * 0.03);
+        });
+
+        cards.forEach((cardEl, idx) => {
+          const stripProxy = { s: 0 };
+          enterTl.to(
+            stripProxy,
+            {
+              s: 1,
+              duration: 0.16,
+              onUpdate: () => {
+                cardEl.style.setProperty("--strip-scale", stripProxy.s.toFixed(4));
+              },
+            },
+            0.58 + idx * 0.04
+          );
+        });
+
+        enterTl
+          .to(
+            cards,
+            { opacity: 1, y: 0, scale: 1, stagger: 0.06, duration: 0.24 },
+            0.56
+          )
+          .to(
+            terminalRef.current,
+            { opacity: 0, scale: 0.72, y: -24, duration: 0.18 },
+            0.76
+          );
+
+        if (headerWrapEl) {
+          enterTl.to(headerWrapEl, { opacity: 1, duration: 0.18 }, 0.8);
+        }
+
+        enterTl
+          .to(dockedChipRef.current, { opacity: 1, scale: 1, duration: 0.18 }, 0.82)
+          .to(titleInnerRef.current, { yPercent: 0, duration: 0.18 }, 0.8);
+
+        // Phase B: Pinned Sideways Horizontal Scroll once #projects reaches top top
+        const slideProxy = { q: 0 };
+        const slideTl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: bridgeEl,
+            start: "top top",
+            end: () => `+=${window.innerHeight * 2.4}`,
+            pin: true,
+            pinSpacing: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+            fastScrollEnd: true,
+            invalidateOnRefresh: true,
+            onRefresh: computeGeometry,
+            onToggle: ({ isActive }) => {
+              bridgeEl.classList.toggle("is-scrubbing", isActive);
+            },
+          },
+        });
+
+        if (trackRef.current) {
+          slideTl.to(trackRef.current, { x: () => -cachedMaxShift, duration: 1 }, 0);
+        }
+        if (progressRef.current) {
+          slideTl.to(progressRef.current, { scaleX: 1, duration: 1 }, 0);
+        }
+        slideTl.to(
+          slideProxy,
+          {
+            q: 1,
+            duration: 1,
+            onUpdate: () => updateGalleryFocus(slideProxy.q),
+          },
+          0
+        );
+
+        return () => {
+          bridgeEl.classList.remove("is-scrubbing");
+          if (expContainer) gsap.set(expContainer, { clearProps: "opacity,scale" });
+        };
+      }
+    );
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) ScrollTrigger.refresh();
+      });
+    }
+
+    const onWindowLoad = () => {
+      if (!cancelled) ScrollTrigger.refresh();
+    };
+    window.addEventListener("load", onWindowLoad, { once: true });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", onWindowLoad);
+      mm.revert();
+    };
   }, []);
 
   return (
@@ -59,165 +316,93 @@ const Projects = () => {
       className="projects-section"
       aria-labelledby="projects-heading"
     >
-      <BuildLoaderCurtain />
-      <div className="section-blueprint" aria-hidden="true" />
-      <div className="ambient-orb proj-orb-a ambient-orb-drift-a" aria-hidden="true" />
-      <div className="ambient-orb proj-orb-b ambient-orb-drift-b" aria-hidden="true" />
-      <div className="projects-ambient" aria-hidden="true" />
+      <div ref={bridgeRef} className="ep-bridge-wrap">
+        <div ref={backdropRef} className="ep-bridge-backdrop" aria-hidden="true" />
+        <div className="section-blueprint" aria-hidden="true" />
+        <div className="ambient-orb proj-orb-a ambient-orb-drift-a" aria-hidden="true" />
+        <div className="ambient-orb proj-orb-b ambient-orb-drift-b" aria-hidden="true" />
+        <div className="projects-ambient" aria-hidden="true" />
 
-      {/* Section Intro + Filter Bar */}
-      <div className="projects-header-wrap">
-        <Motion.header
-          className="projects-header"
-          initial={prefersReduced ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5, ease: EASE }}
-        >
-          <div>
-            <p className="projects-eyebrow">
-              <FaTerminal aria-hidden="true" />
-              <span>{PROJECTS_HEADER.eyebrow}</span>
-            </p>
-            <h2 id="projects-heading" className="projects-title">
-              {PROJECTS_HEADER.title}
-            </h2>
-            <p className="projects-subtitle">{PROJECTS_HEADER.subtitle}</p>
-          </div>
+        <div className="ep-wire-wrap" aria-hidden="true">
+          <div ref={wireRef} className="ep-wire" />
+        </div>
 
-          <div
-            className="projects-filter-bar glass-surface"
-            role="tablist"
-            aria-label="Filter projects"
-          >
-            {FILTERS.map((tab) => {
-              const isActive = filter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`projects-filter-btn ${isActive ? "is-active" : ""}`}
-                  onClick={() => onFilterChange(tab.id)}
-                >
-                  {isActive && (
-                    <Motion.span
-                      className="projects-filter-bg"
-                      layoutId="projects-filter-pill"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    />
-                  )}
-                  <span className="projects-filter-label">
-                    {tab.label}
-                    <span className="projects-filter-count">{tab.count}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </Motion.header>
-      </div>
-
-      {/* Exact Previous Pinned Sideways Horizontal Scroll Gallery for Shipped Projects */}
-      {showShipped && <ProjectGallery />}
-
-      {/* Personal Full-Stack Builds */}
-      <AnimatePresence mode="wait">
-        {showPersonal && (
-          <Motion.div
-            key="personal-builds"
-            className="projects-personal-wrap"
-            initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReduced ? undefined : { opacity: 0, y: -12 }}
-            transition={{ duration: 0.35, ease: EASE }}
-          >
-            <div className="projects-band-header">
-              <span className="projects-band-cmd">
-                <FaCode aria-hidden="true" />
-                <span>
-                  <span className="projects-cmd-prompt">$</span> personal.builds
+        <div className="ep-morph-stage" aria-hidden="true">
+          <div ref={terminalRef} className="ep-terminal">
+            <div className="ep-term-bar">
+              <div className="ep-term-dots">
+                <span className="ep-term-dot ep-dot-r" />
+                <span className="ep-term-dot ep-dot-y" />
+                <span className="ep-term-dot ep-dot-g" />
+              </div>
+              <span className="ep-term-title">vite build — projects.tsx</span>
+              <span className="ep-term-spacer" />
+            </div>
+            <div className="ep-term-body">
+              <p className="ep-term-cmd">
+                <span className="ep-term-prompt">$</span>{" "}
+                <span ref={typedCmdRef} className="ep-term-cmd-fixed">
+                  npm run build:projects
                 </span>
-              </span>
-              <span className="projects-band-meta">
-                {PERSONAL_PROJECTS.length} full-stack apps
-              </span>
+                <span className="ep-term-caret" />
+              </p>
+              <p ref={modulesCountRef} className="ep-term-log">
+                transforming 0 modules...
+              </p>
+              <p ref={bundleReadyRef} className="ep-term-ready">
+                ✓ bundle ready
+              </p>
+              <div className="ep-progress-track">
+                <div ref={progressBeamRef} className="ep-progress-beam" />
+              </div>
             </div>
 
-            <div className="personal-projects-grid">
-              {PERSONAL_PROJECTS.map((project, index) => (
-                <Motion.article
-                  key={project.id}
-                  className="personal-card glass-card"
-                  initial={prefersReduced ? false : { opacity: 0, y: 22 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{
-                    duration: 0.45,
-                    delay: prefersReduced ? 0 : index * 0.08,
-                    ease: EASE,
+            <div className="ep-split-beams">
+              {BEAM_COLORS.map((color, idx) => (
+                <span
+                  key={color}
+                  ref={(el) => {
+                    splitBeamRefs.current[idx] = el;
                   }}
-                  whileHover={prefersReduced ? undefined : { y: -6 }}
-                  onPointerMove={handleCardGlow}
-                >
-                  <div
-                    className="shipped-card-strip"
-                    style={{ background: project.stripGradient }}
-                    aria-hidden="true"
-                  />
-                  <div className="project-card-glow" aria-hidden="true" />
-
-                  <div className="personal-card-media">
-                    <img
-                      src={project.image}
-                      alt={`${project.name} preview`}
-                      className="personal-card-img"
-                      loading="lazy"
-                    />
-                    <div className="personal-card-sheen" aria-hidden="true" />
-                  </div>
-
-                  <div className="personal-card-body">
-                    <p className="personal-card-category">{project.category}</p>
-                    <h3 className="personal-card-name">{project.name}</h3>
-                    <p className="personal-card-desc">{project.description}</p>
-
-                    <div className="personal-card-tech">
-                      {project.tech.map((item) => (
-                        <span key={item} className="personal-tech-chip">
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="personal-card-actions">
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="project-action-btn is-primary"
-                      >
-                        <span>Live Demo</span>
-                        <FaExternalLinkAlt aria-hidden="true" />
-                      </a>
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="project-action-btn"
-                      >
-                        <FaGithub aria-hidden="true" />
-                        <span>GitHub</span>
-                      </a>
-                    </div>
-                  </div>
-                </Motion.article>
+                  className="ep-split-beam"
+                  style={{ background: color, boxShadow: `0 0 12px ${color}` }}
+                />
               ))}
             </div>
-          </Motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+
+        <div className="projects-header-wrap">
+          <header className="projects-header">
+            <div>
+              <p className="projects-eyebrow">
+                <FaTerminal aria-hidden="true" />
+                <span>{PROJECTS_HEADER.eyebrow}</span>
+              </p>
+              <h2 id="projects-heading" className="projects-title ep-title-mask">
+                <span ref={titleInnerRef} className="ep-title-inner">
+                  {PROJECTS_HEADER.title}
+                </span>
+              </h2>
+              <p className="projects-subtitle">{PROJECTS_HEADER.subtitle}</p>
+            </div>
+
+            <div className="ep-header-right">
+              <span ref={dockedChipRef} className="ep-docked-chip">
+                build ✓ · {SHIPPED_PROJECTS.length} projects
+              </span>
+            </div>
+          </header>
+        </div>
+
+        <ProjectGallery
+          bridgeSlotRefs={bridgeSlotRefs}
+          trackRefExternal={trackRef}
+          progressRefExternal={progressRef}
+          counterRefExternal={counterRef}
+          galleryCardRefsExternal={galleryCardRefs}
+        />
+      </div>
     </section>
   );
 };

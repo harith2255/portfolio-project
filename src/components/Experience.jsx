@@ -240,6 +240,8 @@ const Experience = () => {
           </aside>
         </div>
       </div>
+      {/* 30vh bottom gradient fade into Projects background */}
+      <div className="experience-bottom-fade" aria-hidden="true" />
     </section>
   );
 };
