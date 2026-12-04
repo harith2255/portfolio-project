@@ -1,6 +1,7 @@
 import NavTabs from "./components/NavTabs";
 import Hero from "./components/Hero";
 import Experience from "./components/Experience";
+import HeroExperienceGate from "./components/HeroExperienceGate";
 import Projects from "./components/Projects";
 import Skills from "./components/Skills";
 import Education from "./components/Education";
@@ -25,9 +26,10 @@ function App() {
       <PageShell>
         <NavTabs />
 
-        <Hero />
-
-        <Experience />
+        <HeroExperienceGate
+          hero={<Hero />}
+          experience={<Experience />}
+        />
 
         <Projects />
 

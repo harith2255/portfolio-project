@@ -1,43 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { motion as Motion, useReducedMotion } from "framer-motion";
+import { useCallback, useRef } from "react";
 import { FaCodeBranch, FaMapMarkerAlt } from "react-icons/fa";
 
-const EASE = [0.22, 1, 0.36, 1];
-
-function prefersReducedMotionStatic() {
-  if (typeof window === "undefined" || !window.matchMedia) return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-const JobEntry = ({ job, index, isSelected, onSelect }) => {
-  const entryRef = useRef(null);
+const JobEntry = ({ job, isSelected, onSelect }) => {
   const cardRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(() => prefersReducedMotionStatic());
-  const prefersReduced = useReducedMotion();
-
-  useEffect(() => {
-    if (isVisible) return undefined;
-    const el = entryRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setIsVisible(true);
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [isVisible]);
 
   const handlePointerMove = useCallback((event) => {
     if (event.pointerType !== "mouse" || !cardRef.current) return;
@@ -48,27 +13,20 @@ const JobEntry = ({ job, index, isSelected, onSelect }) => {
   }, []);
 
   return (
-    <Motion.article
-      ref={entryRef}
+    <article
       className={[
         "timeline-entry",
-        isVisible ? "is-visible" : "",
+        "is-visible",
         isSelected ? "is-selected" : "",
         job.isCurrent ? "is-current" : "",
       ]
         .filter(Boolean)
         .join(" ")}
-      initial={prefersReduced ? false : { opacity: 0, x: -24 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.5, delay: index * 0.12, ease: EASE }}
       onPointerMove={handlePointerMove}
     >
       {/* Timeline Commit Node */}
       <span className="timeline-dot" aria-hidden="true">
-        {job.isCurrent && !prefersReduced && (
-          <span className="timeline-dot-pulse" />
-        )}
+        {job.isCurrent && <span className="timeline-dot-pulse" />}
       </span>
 
       {/* Git-log Card */}
@@ -124,27 +82,16 @@ const JobEntry = ({ job, index, isSelected, onSelect }) => {
 
         <p className="timeline-note">{job.note}</p>
 
-        {/* Staggered Git-Diff Highlights */}
+        {/* Git-Diff Highlights */}
         {job.highlights.length > 0 && (
           <ul className="timeline-list">
-            {job.highlights.map((item, idx) => (
-              <Motion.li
-                key={item}
-                className="timeline-list-item"
-                initial={prefersReduced ? false : { opacity: 0, x: 10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.35,
-                  delay: prefersReduced ? 0 : 0.14 + idx * 0.08,
-                  ease: EASE,
-                }}
-              >
+            {job.highlights.map((item) => (
+              <li key={item} className="timeline-list-item">
                 <span className="timeline-plus" aria-hidden="true">
                   +
                 </span>
                 <span>{item}</span>
-              </Motion.li>
+              </li>
             ))}
           </ul>
         )}
@@ -163,7 +110,7 @@ const JobEntry = ({ job, index, isSelected, onSelect }) => {
           </span>
         </div>
       </div>
-    </Motion.article>
+    </article>
   );
 };
 

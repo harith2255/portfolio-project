@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CodeCard from "./CodeCard";
 import HeroMeshCanvas from "./HeroMeshCanvas";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const NAME_CHARS = "Harith K P".split("");
 
@@ -16,28 +12,16 @@ const SOCIAL_LINKS = [
 
 const Hero = () => {
   const heroRef = useRef(null);
-  const orbARef = useRef(null);
-  const orbBRef = useRef(null);
   const beamsRef = useRef(null);
-  const glowShiftRef = useRef(null);
-  const dotGridRef = useRef(null);
-
   const leftColRef = useRef(null);
   const primaryBtnRef = useRef(null);
 
-  const cardStageRef = useRef(null);
+  const cardTiltRef = useRef(null);
   const cardRef = useRef(null);
-  const codeLayerRef = useRef(null);
-  const gitLogLayerRef = useRef(null);
-  const termStripRef = useRef(null);
-  const typedCmdRef = useRef(null);
-  const availabilityRef = useRef(null);
-  const branchWireRef = useRef(null);
-  const branchDotRef = useRef(null);
 
   const effectsEnabledRef = useRef(false);
 
-  // Pointer capabilities for tilt, spotlight, dot-grid mask & magnetic button
+  // Pointer capabilities for tilt, beams & magnetic button
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return undefined;
 
@@ -46,8 +30,11 @@ const Hero = () => {
 
     const syncCapabilities = () => {
       effectsEnabledRef.current = !motionMq.matches && pointerMq.matches;
-      if (!effectsEnabledRef.current && cardRef.current) {
-        cardRef.current.style.transform = "";
+      if (!effectsEnabledRef.current && cardTiltRef.current) {
+        cardTiltRef.current.style.transform = "";
+      }
+      if (!effectsEnabledRef.current && beamsRef.current) {
+        beamsRef.current.style.translate = "";
       }
       if (!effectsEnabledRef.current && primaryBtnRef.current) {
         primaryBtnRef.current.style.setProperty("--btn-tx", "0px");
@@ -65,140 +52,11 @@ const Hero = () => {
     };
   }, []);
 
-  // GSAP ScrollTrigger: crisp 85vh "git checkout" pin with live wire conduit into #experience
-  useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-
-    let cancelled = false;
-    const mm = gsap.matchMedia();
-
-    mm.add(
-      "(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)",
-      () => {
-        const heroEl = heroRef.current;
-        const cardStageEl = cardStageRef.current;
-        const leftEl = leftColRef.current;
-        if (!heroEl || !cardStageEl || !leftEl) return undefined;
-
-        const leftBlocks = Array.from(leftEl.children);
-
-        // Initial states for transition layers
-        gsap.set(gitLogLayerRef.current, { opacity: 0 });
-        gsap.set(termStripRef.current, { opacity: 0, y: 18 });
-        gsap.set(typedCmdRef.current, { clipPath: "inset(0 100% 0 0)" });
-        gsap.set(glowShiftRef.current, { opacity: 0 });
-        gsap.set(branchWireRef.current, { scaleY: 0, opacity: 0 });
-        gsap.set(branchDotRef.current, { scale: 0, opacity: 0 });
-
-        let cachedDelta = { x: 0, y: 0 };
-
-        const computeDelta = () => {
-          const prevTransform = cardStageEl.style.transform;
-          cardStageEl.style.transform = "none";
-          const rect = cardStageEl.getBoundingClientRect();
-          cardStageEl.style.transform = prevTransform;
-          cachedDelta = {
-            x: window.innerWidth / 2 - (rect.left + rect.width / 2),
-            y: window.innerHeight / 2 - (rect.top + rect.height / 2) - 24,
-          };
-        };
-
-        computeDelta();
-
-        const tl = gsap.timeline({
-          defaults: { ease: "power2.inOut" },
-          scrollTrigger: {
-            trigger: heroEl,
-            start: "top top",
-            end: () => `+=${Math.round(window.innerHeight * 0.85)}`,
-            pin: true,
-            pinSpacing: true,
-            scrub: 0.6,
-            anticipatePin: 1,
-            fastScrollEnd: true,
-            invalidateOnRefresh: true,
-            onRefresh: computeDelta,
-            onToggle: ({ isActive }) => {
-              heroEl.classList.toggle("is-scrubbing", isActive);
-            },
-          },
-        });
-
-        // Background depth & glow shift across the full transition
-        tl.to(glowShiftRef.current, { opacity: 1, duration: 1, ease: "none" }, 0)
-          .to(orbARef.current, { y: -32, duration: 1, ease: "none" }, 0)
-          .to(orbBRef.current, { y: -24, duration: 1, ease: "none" }, 0)
-          .to(dotGridRef.current, { y: -48, duration: 1, ease: "none" }, 0);
-
-        // Phase 1 (0 -> 0.40): Left column softly exits; CodeCard glides cleanly to center
-        tl.to(
-          leftBlocks,
-          {
-            x: -40,
-            opacity: 0,
-            stagger: 0.015,
-            duration: 0.3,
-          },
-          0
-        )
-          .to(availabilityRef.current, { opacity: 0, duration: 0.2 }, 0)
-          .to(
-            cardStageEl,
-            {
-              x: () => cachedDelta.x,
-              y: () => cachedDelta.y,
-              scale: 1.03,
-              duration: 0.4,
-            },
-            0
-          );
-
-        // Phase 2 (0.34 -> 0.82): Terminal strip types "git checkout experience" & morphs to commits
-        tl.to(termStripRef.current, { y: 0, opacity: 1, duration: 0.1 }, 0.34)
-          .to(
-            typedCmdRef.current,
-            {
-              clipPath: "inset(0 0% 0 0)",
-              duration: 0.26,
-              ease: "none",
-            },
-            0.38
-          )
-          .to(codeLayerRef.current, { opacity: 0, duration: 0.14 }, 0.54)
-          .to(gitLogLayerRef.current, { opacity: 1, duration: 0.14 }, 0.58);
-
-        // Phase 3 (0.70 -> 1.0): Luminous commit conduit drops down out of the card to meet #experience
-        // Card stays crisp and visible so unpin glides directly into #experience with zero blank void
-        tl.to(branchDotRef.current, { scale: 1, opacity: 1, duration: 0.12 }, 0.7)
-          .to(
-            branchWireRef.current,
-            { scaleY: 1, opacity: 1, duration: 0.28, ease: "power2.out" },
-            0.72
-          );
-
-        return () => {
-          heroEl.classList.remove("is-scrubbing");
-        };
-      }
-    );
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        if (!cancelled) ScrollTrigger.refresh();
-      });
-    }
-
-    return () => {
-      cancelled = true;
-      mm.revert();
-    };
-  }, []);
-
   const handleHeroPointerMove = useCallback((e) => {
     if (!effectsEnabledRef.current || e.pointerType !== "mouse") return;
     const heroEl = heroRef.current;
-    const cardEl = cardRef.current;
-    if (!heroEl || !cardEl) return;
+    const tiltEl = cardTiltRef.current;
+    if (!heroEl) return;
 
     const rect = heroEl.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
@@ -207,29 +65,36 @@ const Hero = () => {
     const y = e.clientY - rect.top;
     const nx = (x / rect.width - 0.5) * 2;
     const ny = (y / rect.height - 0.5) * 2;
-    const rotateY = Math.max(-6, Math.min(6, nx * 6));
-    const rotateX = Math.max(-5, Math.min(5, -ny * 5));
-    cardEl.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(
-      2
-    )}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+
+    if (tiltEl) {
+      if (Number(heroEl.dataset.gateProgress || 0) > 0.002) {
+        if (tiltEl.style.transform) tiltEl.style.transform = "";
+      } else {
+        const rotateY = Math.max(-6, Math.min(6, nx * 6));
+        const rotateX = Math.max(-5, Math.min(5, -ny * 5));
+        tiltEl.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(
+          2
+        )}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+      }
+    }
 
     const beamsEl = beamsRef.current;
     if (beamsEl) {
-      beamsEl.style.transform = `translate3d(${(-nx * 18).toFixed(
+      beamsEl.style.translate = `${(-nx * 18).toFixed(1)}px ${(-ny * 10).toFixed(
         1
-      )}px, ${(-ny * 10).toFixed(1)}px, 0)`;
+      )}px`;
     }
   }, []);
 
   const handleHeroPointerLeave = useCallback(() => {
-    const cardEl = cardRef.current;
-    if (cardEl) {
-      cardEl.style.transform =
+    const tiltEl = cardTiltRef.current;
+    if (tiltEl) {
+      tiltEl.style.transform =
         "perspective(1100px) rotateX(0deg) rotateY(0deg)";
     }
     const beamsEl = beamsRef.current;
     if (beamsEl) {
-      beamsEl.style.transform = "translate3d(0px, 0px, 0)";
+      beamsEl.style.translate = "0px 0px";
     }
   }, []);
 
@@ -259,18 +124,15 @@ const Hero = () => {
       onPointerMove={handleHeroPointerMove}
       onPointerLeave={handleHeroPointerLeave}
     >
-      {/* Parallax & colour-shifting background layers */}
+      {/* Background depth layers */}
       <div
-        ref={orbARef}
         className="ambient-orb hero-orb-a ambient-orb-drift-a"
         aria-hidden="true"
       />
       <div
-        ref={orbBRef}
         className="ambient-orb hero-orb-b ambient-orb-drift-b"
         aria-hidden="true"
       />
-      <div ref={glowShiftRef} className="hero-glow-exp" aria-hidden="true" />
       <div className="hero-horizon-grid" aria-hidden="true">
         <div className="hero-horizon-plane" />
       </div>
@@ -278,7 +140,7 @@ const Hero = () => {
         <div className="hero-beam hero-beam-a" />
         <div className="hero-beam hero-beam-b" />
       </div>
-      <HeroMeshCanvas ref={dotGridRef} />
+      <HeroMeshCanvas />
 
       <div className="hero-container">
         <div ref={leftColRef} className="hero-content">
@@ -353,23 +215,10 @@ applications. Hands-on with double-entry accounting, payroll compliance, multi-s
 
         <div className="hero-right">
           <div className="hero-codecard-aura" aria-hidden="true" />
-          <div ref={cardStageRef} className="hero-card-stage">
-            <CodeCard
-              cardRef={cardRef}
-              codeLayerRef={codeLayerRef}
-              gitLogLayerRef={gitLogLayerRef}
-              termStripRef={termStripRef}
-              typedCmdRef={typedCmdRef}
-              availabilityRef={availabilityRef}
-            />
+          <div className="hero-card-stage">
+            <CodeCard cardTiltRef={cardTiltRef} cardRef={cardRef} />
           </div>
         </div>
-      </div>
-
-      {/* Commit-rail conduit visually bridging Hero checkout directly into #experience */}
-      <div className="hero-checkout-conduit" aria-hidden="true">
-        <span ref={branchDotRef} className="hero-conduit-dot" />
-        <div ref={branchWireRef} className="hero-conduit-wire" />
       </div>
     </section>
   );

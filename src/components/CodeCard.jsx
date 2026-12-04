@@ -32,14 +32,7 @@ const CodeLines = ({ lines, showCaret = false, activeLine = null }) => (
   </div>
 );
 
-const CodeCard = ({
-  cardRef,
-  codeLayerRef,
-  gitLogLayerRef,
-  termStripRef,
-  typedCmdRef,
-  availabilityRef,
-}) => {
+const CodeCard = ({ cardTiltRef, cardRef }) => {
   const { visibleLines, line, col, isDone, isSaved } = useTypewriter(
     ABOUT_ME_LINES,
     {
@@ -75,109 +68,100 @@ const CodeCard = ({
 
   return (
     <div className="code-card-column">
-      <div
-        ref={assignCardRef}
-        className="code-card"
-        aria-label="aboutMe.ts TypeScript developer profile"
-        onPointerMove={handleCardPointerMove}
-        onPointerLeave={handleCardPointerLeave}
-      >
-        <div className="code-card-border-sheen" aria-hidden="true" />
-        {/* Title Bar */}
-        <div className="code-card-titlebar">
-          <div className="code-card-dots" aria-hidden="true">
-            <span className="dot dot-red" />
-            <span className="dot dot-yellow" />
-            <span className="dot dot-green" />
-          </div>
-          <span className="code-card-filename">
-            {isSaved ? "aboutMe.ts" : "aboutMe.ts ●"}
-          </span>
-          <span className="code-card-spacer" aria-hidden="true" />
-        </div>
-
-        {/* Code Body with reserved height + overlaid git-log layer for checkout transition */}
-        <div className="code-card-body">
-          <div ref={codeLayerRef} className="code-card-grid">
-            <div className="code-card-ghost" aria-hidden="true">
-              <CodeLines lines={ABOUT_ME_LINES} />
-            </div>
-            <div className="code-card-live">
-              <CodeLines
-                lines={visibleLines}
-                showCaret={!isDone}
-                activeLine={!isDone ? line : null}
-              />
-            </div>
-          </div>
-
-          <div
-            ref={gitLogLayerRef}
-            className="code-card-gitlog"
-            aria-hidden="true"
-          >
-            <div className="gitlog-entry is-head">
-              <div className="gitlog-meta">
-                <span className="gitlog-hash">c8e41b0</span>
-                <span className="gitlog-branch">HEAD -&gt; main</span>
-                <span className="gitlog-date">Nov 2025 – Present</span>
-              </div>
-              <p className="gitlog-title">
-                Full Stack Developer{" "}
-                <span className="gitlog-org">@ Design-Pods</span>
-              </p>
-              <p className="gitlog-desc">
-                Production ERP, HRM &amp; CRM systems · Node.js, Express,
-                PostgreSQL, React &amp; AWS
-              </p>
-            </div>
-
-            <div className="gitlog-entry">
-              <div className="gitlog-meta">
-                <span className="gitlog-hash">a4f9c2e</span>
-                <span className="gitlog-date">Aug – Sep 2025</span>
-              </div>
-              <p className="gitlog-title">
-                MERN Stack Intern{" "}
-                <span className="gitlog-org">@ Design-Pods</span>
-              </p>
-              <p className="gitlog-desc">
-                Built React interfaces and Express APIs before joining full time
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Scrubbed Terminal Strip (slides up during git checkout phase) */}
+      <div ref={cardTiltRef} className="code-card-tilt">
         <div
-          ref={termStripRef}
-          className="code-card-term-strip"
-          aria-hidden="true"
+          ref={assignCardRef}
+          className="code-card"
+          aria-label="aboutMe.ts TypeScript developer profile"
+          onPointerMove={handleCardPointerMove}
+          onPointerLeave={handleCardPointerLeave}
         >
-          <span className="term-strip-prompt">$</span>
-          <span
-            ref={typedCmdRef}
-            className="term-strip-cmd term-strip-cmd-fixed"
-          >
-            git checkout experience
-          </span>
-          <span className="term-strip-caret" />
-        </div>
+          <div className="code-card-border-sheen" aria-hidden="true" />
+          {/* Title Bar */}
+          <div className="code-card-titlebar">
+            <div className="code-card-dots" aria-hidden="true">
+              <span className="dot dot-red" />
+              <span className="dot dot-yellow" />
+              <span className="dot dot-green" />
+            </div>
+            <span className="code-card-filename">
+              {isSaved ? "aboutMe.ts" : "aboutMe.ts ●"}
+            </span>
+            <span className="code-card-spacer" aria-hidden="true" />
+          </div>
 
-        {/* Status Bar */}
-        <div className="code-card-statusbar">
-          <span className="status-pos">
-            Ln {line}, Col {col}
-          </span>
-          <span className="status-lang">TypeScript</span>
-          <span className={`status-save ${isSaved ? "is-saved" : ""}`}>
-            {isSaved ? "✓ saved" : "● unsaved"}
-          </span>
+          {/* Code Body with reserved height + overlaid git-log layer for checkout transition */}
+          <div className="code-card-body">
+            <div className="code-card-grid">
+              <div className="code-card-ghost" aria-hidden="true">
+                <CodeLines lines={ABOUT_ME_LINES} />
+              </div>
+              <div className="code-card-live">
+                <CodeLines
+                  lines={visibleLines}
+                  showCaret={!isDone}
+                  activeLine={!isDone ? line : null}
+                />
+              </div>
+            </div>
+
+            <div className="code-card-gitlog" aria-hidden="true">
+              <div className="gitlog-entry is-head">
+                <div className="gitlog-meta">
+                  <span className="gitlog-hash">c8e41b0</span>
+                  <span className="gitlog-branch">HEAD -&gt; main</span>
+                  <span className="gitlog-date">Nov 2025 – Present</span>
+                </div>
+                <p className="gitlog-title">
+                  Full Stack Developer{" "}
+                  <span className="gitlog-org">@ Design-Pods</span>
+                </p>
+                <p className="gitlog-desc">
+                  Production ERP, HRM &amp; CRM systems · Node.js, Express,
+                  PostgreSQL, React &amp; AWS
+                </p>
+              </div>
+
+              <div className="gitlog-entry">
+                <div className="gitlog-meta">
+                  <span className="gitlog-hash">a4f9c2e</span>
+                  <span className="gitlog-date">Aug – Sep 2025</span>
+                </div>
+                <p className="gitlog-title">
+                  MERN Stack Intern{" "}
+                  <span className="gitlog-org">@ Design-Pods</span>
+                </p>
+                <p className="gitlog-desc">
+                  Built React interfaces and Express APIs before joining full time
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Scrubbed Terminal Strip (slides up during git checkout phase) */}
+          <div className="code-card-term-strip" aria-hidden="true">
+            <span className="term-strip-prompt">$</span>
+            <span className="term-strip-cmd term-strip-cmd-fixed">
+              git checkout experience
+            </span>
+            <span className="term-strip-caret" />
+          </div>
+
+          {/* Status Bar */}
+          <div className="code-card-statusbar">
+            <span className="status-pos">
+              Ln {line}, Col {col}
+            </span>
+            <span className="status-lang">TypeScript</span>
+            <span className={`status-save ${isSaved ? "is-saved" : ""}`}>
+              {isSaved ? "✓ saved" : "● unsaved"}
+            </span>
+          </div>
         </div>
       </div>
 
       {/* Availability Status BELOW the card */}
-      <div ref={availabilityRef} className="hero-availability">
+      <div className="hero-availability">
         <span className="availability-dot-wrap" aria-hidden="true">
           <span className="availability-dot-ping" />
           <span className="availability-dot" />

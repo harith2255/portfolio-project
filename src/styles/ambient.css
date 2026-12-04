@@ -132,7 +132,7 @@
 }
 
 .hero-mesh-layer {
-  transform: translate3d(0, var(--hero-py), 0);
+  transform-origin: center center;
 }
 
 /* Perspective Horizon Blueprint Grid (Layer 0) */
@@ -149,15 +149,15 @@
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(0, 0, 0, 0.7) 48%,
-    rgba(0, 0, 0, 0.9) 82%,
+    rgba(0, 0, 0, 0.45) 55%,
+    rgba(0, 0, 0, 0.75) 82%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(0, 0, 0, 0.7) 48%,
-    rgba(0, 0, 0, 0.9) 82%,
+    rgba(0, 0, 0, 0.45) 55%,
+    rgba(0, 0, 0, 0.75) 82%,
     transparent 100%
   );
 }
@@ -189,7 +189,7 @@
   inset: -10%;
   pointer-events: none;
   z-index: 0;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: translate 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-beam {
@@ -240,16 +240,15 @@
 
 .hero-codecard-aura {
   position: absolute;
-  inset: -14%;
-  border-radius: 28px;
+  inset: -28%;
+  border-radius: 50%;
   background: radial-gradient(
-    circle at 55% 45%,
-    rgba(139, 124, 255, 0.18),
-    rgba(56, 189, 248, 0.07) 45%,
-    transparent 72%
+    circle at 50% 48%,
+    rgba(139, 124, 255, 0.14) 0%,
+    rgba(56, 189, 248, 0.05) 38%,
+    transparent 66%
   );
   pointer-events: none;
-  transform: translate3d(0, calc(var(--hero-py) * 0.45), 0);
 }
 
 /* Skills Layer-Tracked Ambient Lighting */
@@ -302,6 +301,7 @@
   .hero-codecard-aura,
   .hero-studio-beams {
     transform: none !important;
+    translate: none !important;
     transition: none;
   }
 

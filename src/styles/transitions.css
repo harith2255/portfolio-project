@@ -1,26 +1,25 @@
-/* 1) Hero -> Experience "git checkout" Shared-Element Transition */
+/* 1) Hero -> Experience Zoom-Through Sticky Gate */
 
-.hero {
-  contain: layout paint;
+.hero-exp-gate {
+  position: relative;
 }
 
-.hero-glow-exp {
-  position: absolute;
+.hero-sticky-stage {
+  position: relative;
+}
+
+.hero-flash-overlay {
+  position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
+  z-index: 4;
   opacity: 0;
-  background:
-    radial-gradient(
-      620px circle at 25% 35%,
-      rgba(56, 189, 248, 0.18),
-      transparent 65%
-    ),
-    radial-gradient(
-      520px circle at 78% 70%,
-      rgba(139, 124, 255, 0.2),
-      transparent 65%
-    );
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(139, 124, 255, 0.85) 0%,
+    rgba(56, 189, 248, 0.45) 36%,
+    rgba(8, 10, 20, 0) 72%
+  );
 }
 
 .hero-card-stage {
@@ -29,67 +28,48 @@
   z-index: 2;
 }
 
-.hero-checkout-conduit {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  top: 66%;
-  width: 2px;
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.hero-conduit-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 16px rgba(74, 222, 128, 0.85),
-    0 0 28px rgba(139, 124, 255, 0.55);
-  flex-shrink: 0;
-}
-
-.hero-conduit-wire {
-  width: 2px;
-  flex: 1;
-  background: linear-gradient(
-    180deg,
-    #4ade80 0%,
-    #8b7cff 55%,
-    rgba(139, 124, 255, 0.95) 100%
-  );
-  box-shadow: 0 0 16px rgba(139, 124, 255, 0.5);
-  transform-origin: top center;
+.experience-depth-wrap {
+  transform-origin: center center;
 }
 
 @media (min-width: 1024px) and (min-height: 700px) {
+  .hero-exp-gate {
+    height: 320vh;
+  }
+
+  .hero-sticky-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .hero-exp-gate .hero {
+    height: 100%;
+    min-height: 100vh;
+  }
+
   .experience-section {
-    margin-top: -18vh;
-    padding-top: 28px;
-    background: linear-gradient(
-      180deg,
-      rgba(8, 10, 20, 0) 0%,
-      rgba(8, 10, 20, 0.96) 16vh,
-      #080a14 24vh
-    );
+    margin-top: -100vh;
+    position: relative;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
   }
 
   .experience-section::before {
     opacity: 0;
   }
-}
 
-.hero.is-scrubbing .hero-glow-exp,
-.hero.is-scrubbing .hero-card-stage,
-.hero.is-scrubbing .code-card-gitlog,
-.hero.is-scrubbing .code-card-term-strip,
-.hero.is-scrubbing .ambient-orb,
-.hero.is-scrubbing .hero-mesh-layer {
-  will-change: transform, opacity;
+  .hero-exp-gate.is-gate-active .hero-card-stage,
+  .hero-exp-gate.is-gate-active .hero-mesh-layer {
+    will-change: transform, opacity;
+  }
+
+  .experience-section.is-gate-active .experience-depth-wrap {
+    will-change: transform;
+  }
 }
 
 .term-strip-cmd-fixed {
@@ -526,8 +506,7 @@
 /* Normal-flow fallbacks (< 1024px, < 700px height, or reduced motion) */
 
 @media (max-width: 1023px), (max-height: 699px) {
-  .hero-glow-exp,
-  .hero-checkout-conduit,
+  .hero-flash-overlay,
   .code-card-gitlog,
   .code-card-term-strip,
   .ep-wire-wrap,
@@ -558,8 +537,24 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-glow-exp,
-  .hero-checkout-conduit,
+  .hero-exp-gate {
+    height: auto !important;
+  }
+
+  .hero-sticky-stage {
+    position: relative !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .experience-section {
+    margin-top: 0 !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+  }
+
+  .hero-flash-overlay,
   .code-card-gitlog,
   .code-card-term-strip,
   .ep-wire-wrap,

@@ -72,6 +72,14 @@ const NavTabs = () => {
         return;
       }
 
+      const gateEl = document.querySelector("[data-hero-exp-gate='active']");
+      if (gateEl) {
+        const gateEndY = Number(gateEl.dataset.gateEndY || 0);
+        if (window.scrollY < gateEndY - 2) {
+          return;
+        }
+      }
+
       const threshold = Math.max(96, window.innerHeight * 0.4);
       let current = TABS[0].id;
 
@@ -162,12 +170,16 @@ const NavTabs = () => {
     } else if (tab.id !== "home") {
       const targetEl = document.getElementById(tab.id);
       if (targetEl) {
-        const spacer = targetEl.closest(".pin-spacer");
-        const anchor = spacer || targetEl;
-        targetY = Math.max(
-          0,
-          anchor.getBoundingClientRect().top + window.scrollY - 46
-        );
+        if (tab.id === "experience" && targetEl.dataset.passY) {
+          targetY = Math.max(0, Number(targetEl.dataset.passY));
+        } else {
+          const spacer = targetEl.closest(".pin-spacer");
+          const anchor = spacer || targetEl;
+          targetY = Math.max(
+            0,
+            anchor.getBoundingClientRect().top + window.scrollY - 46
+          );
+        }
       }
     }
 
