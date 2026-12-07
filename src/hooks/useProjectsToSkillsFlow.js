@@ -180,7 +180,7 @@ export function useProjectsToSkillsFlow() {
 
           const { totalCount } = computeExpectedFinalCards();
           visibleCount = Math.max(1, totalCount || 4);
-          pass = Math.round(Math.max(1.8 * vh, 460 * visibleCount));
+          pass = Math.round(Math.max(2.1 * vh, 520 * visibleCount));
 
           gateEl.style.marginTop = `${-frameHeight}px`;
           gateEl.style.height = `${gateBoxHeight + pass}px`;
@@ -395,7 +395,7 @@ export function useProjectsToSkillsFlow() {
         };
 
         const applySkillsPop = (P) => {
-          const w = sstep((P - 0.62) / 0.14);
+          const w = sstep((P - 0.56) / 0.12);
 
           if (skillsHeadingEl) {
             skillsHeadingEl.style.clipPath = `inset(${((1 - w) * 100).toFixed(2)}% 0 0 0)`;
@@ -409,17 +409,17 @@ export function useProjectsToSkillsFlow() {
             skillsCopyEl.style.opacity = w > 0.001 ? "1" : "0";
           }
 
-          const chromeAlpha = sstep((P - 0.72) / 0.18);
+          const chromeAlpha = sstep((P - 0.60) / 0.14);
           for (let i = 0; i < skillsChromeEls.length; i += 1) {
             skillsChromeEls[i].style.opacity = chromeAlpha.toFixed(4);
           }
 
           const timing = {
-            frontend: [0.66, 0.75],
-            backend: [0.73, 0.82],
-            database: [0.79, 0.88],
-            aws: [0.73, 0.84],
-            tools: [0.87, 0.96],
+            frontend: [0.60, 0.69],
+            backend: [0.66, 0.75],
+            database: [0.71, 0.80],
+            aws: [0.66, 0.77],
+            tools: [0.77, 0.86],
           };
 
           const getWindow = (idx) => {
@@ -484,7 +484,8 @@ export function useProjectsToSkillsFlow() {
             backdropEls,
           } = captured;
           const n = cards.length;
-          const u = clamp01(P / 0.62);
+          // Hold all 4 cards crisp & still for P in [0, 0.14] before waterfall begins
+          const u = clamp01((P - 0.14) / 0.54);
           const c = n * u;
           const cFloor = Math.floor(c);
           const cFract = c - cFloor;
@@ -525,17 +526,23 @@ export function useProjectsToSkillsFlow() {
             const op = 1 - sstep((q - 0.72) / 0.28);
             const blurPx = q > 0.02 ? clamp01(1.85 * Math.pow(q, 0.85)) * 4.2 : 0;
 
-            card.mover.style.transform = `perspective(950px) translate3d(${(dx + sway).toFixed(2)}px, ${y.toFixed(2)}px, 0) rotateX(${tiltX.toFixed(2)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
-            card.mover.style.opacity = op.toFixed(4);
-            card.mover.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+            if (q <= 0.02) {
+              card.mover.style.transform = `translate3d(${dx.toFixed(2)}px, 0px, 0)`;
+              card.mover.style.opacity = "1";
+              card.mover.style.filter = "none";
+            } else {
+              card.mover.style.transform = `perspective(950px) translate3d(${(dx + sway).toFixed(2)}px, ${y.toFixed(2)}px, 0) rotateX(${tiltX.toFixed(2)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+              card.mover.style.opacity = op.toFixed(4);
+              card.mover.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+            }
           }
 
-          const fadeAlpha = 1 - sstep((P - 0.55) / 0.15);
+          const fadeAlpha = 1 - sstep((P - 0.50) / 0.12);
           for (let i = 0; i < fadeEls.length; i += 1) {
             fadeEls[i].style.opacity = fadeAlpha.toFixed(4);
           }
 
-          const backdropAlpha = 1 - sstep((P - 0.56) / 0.12);
+          const backdropAlpha = 1 - sstep((P - 0.52) / 0.10);
           if (bgEl) bgEl.style.opacity = backdropAlpha.toFixed(4);
           for (let i = 0; i < backdropEls.length; i += 1) {
             backdropEls[i].style.opacity = backdropAlpha.toFixed(4);
