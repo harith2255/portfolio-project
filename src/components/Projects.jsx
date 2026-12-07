@@ -237,42 +237,48 @@ const Projects = () => {
           .to(dockedChipRef.current, { opacity: 1, scale: 1, duration: 0.18 }, 0.82)
           .to(titleInnerRef.current, { yPercent: 0, duration: 0.18 }, 0.8);
 
-        // Phase B: Pinned Sideways Horizontal Scroll once #projects reaches top top
-        const slideProxy = { q: 0 };
-        const slideTl = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: bridgeEl,
-            start: "top top",
-            end: () => `+=${window.innerHeight * 2.4}`,
-            pin: true,
-            pinSpacing: true,
-            scrub: 0.6,
-            anticipatePin: 1,
-            fastScrollEnd: true,
-            invalidateOnRefresh: true,
-            onRefresh: computeGeometry,
-            onToggle: ({ isActive }) => {
-              bridgeEl.classList.toggle("is-scrubbing", isActive);
-            },
-          },
-        });
+        // Phase B: Pinned Sideways Horizontal Scroll (fallback when waterfall flow is disabled)
+        const waterfallActive = window.matchMedia(
+          "(min-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)"
+        ).matches;
 
-        if (trackRef.current) {
-          slideTl.to(trackRef.current, { x: () => -cachedMaxShift, duration: 1 }, 0);
+        if (!waterfallActive) {
+          const slideProxy = { q: 0 };
+          const slideTl = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: bridgeEl,
+              start: "top top",
+              end: () => `+=${window.innerHeight * 2.4}`,
+              pin: true,
+              pinSpacing: true,
+              scrub: 0.6,
+              anticipatePin: 1,
+              fastScrollEnd: true,
+              invalidateOnRefresh: true,
+              onRefresh: computeGeometry,
+              onToggle: ({ isActive }) => {
+                bridgeEl.classList.toggle("is-scrubbing", isActive);
+              },
+            },
+          });
+
+          if (trackRef.current) {
+            slideTl.to(trackRef.current, { x: () => -cachedMaxShift, duration: 1 }, 0);
+          }
+          if (progressRef.current) {
+            slideTl.to(progressRef.current, { scaleX: 1, duration: 1 }, 0);
+          }
+          slideTl.to(
+            slideProxy,
+            {
+              q: 1,
+              duration: 1,
+              onUpdate: () => updateGalleryFocus(slideProxy.q),
+            },
+            0
+          );
         }
-        if (progressRef.current) {
-          slideTl.to(progressRef.current, { scaleX: 1, duration: 1 }, 0);
-        }
-        slideTl.to(
-          slideProxy,
-          {
-            q: 1,
-            duration: 1,
-            onUpdate: () => updateGalleryFocus(slideProxy.q),
-          },
-          0
-        );
 
         return () => {
           bridgeEl.classList.remove("is-scrubbing");
@@ -305,7 +311,7 @@ const Projects = () => {
       className="projects-section"
       aria-labelledby="projects-heading"
     >
-      <div ref={bridgeRef} className="ep-bridge-wrap">
+      <div ref={bridgeRef} className="ep-bridge-wrap" data-flow="projects-frame">
         <div ref={backdropRef} className="ep-bridge-backdrop" aria-hidden="true" />
         <div className="section-blueprint" aria-hidden="true" />
         <div className="ambient-orb proj-orb-a ambient-orb-drift-a" aria-hidden="true" />
@@ -364,19 +370,25 @@ const Projects = () => {
         <div className="projects-header-wrap">
           <header className="projects-header">
             <div>
-              <p className="projects-eyebrow">
+              <p className="projects-eyebrow" data-flow="projects-fade">
                 <FaTerminal aria-hidden="true" />
                 <span>{PROJECTS_HEADER.eyebrow}</span>
               </p>
-              <h2 id="projects-heading" className="projects-title ep-title-mask">
+              <h2
+                id="projects-heading"
+                className="projects-title ep-title-mask"
+                data-flow="projects-heading"
+              >
                 <span ref={titleInnerRef} className="ep-title-inner">
                   {PROJECTS_HEADER.title}
                 </span>
               </h2>
-              <p className="projects-subtitle">{PROJECTS_HEADER.subtitle}</p>
+              <p className="projects-subtitle" data-flow="projects-copy">
+                {PROJECTS_HEADER.subtitle}
+              </p>
             </div>
 
-            <div className="ep-header-right">
+            <div className="ep-header-right" data-flow="projects-fade">
               <span ref={dockedChipRef} className="ep-docked-chip">
                 build ✓ · {SHIPPED_PROJECTS.length} projects
               </span>

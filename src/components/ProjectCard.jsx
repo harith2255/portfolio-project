@@ -12,6 +12,7 @@ const ProjectCard = ({ project, setCardRef, setBridgeSlotRef }) => {
       <article
         ref={setCardRef}
         className="exp-project-card glass-card"
+        data-flow="projects-card"
         onPointerMove={handleCardGlow}
       >
         {project.bloomColor && (

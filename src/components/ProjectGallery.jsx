@@ -139,7 +139,7 @@ const ProjectGallery = ({
         />
 
         <div className="gallery-header">
-          <p className="gallery-command">
+          <p className="gallery-command" data-flow="projects-fade">
             <span className="gallery-prompt" aria-hidden="true">
               {GALLERY_META.commandPrefix}
             </span>{" "}
@@ -148,6 +148,7 @@ const ProjectGallery = ({
           <span
             ref={assignCounterRef}
             className="gallery-counter"
+            data-flow="projects-fade"
             aria-live="polite"
             aria-label="Current project card"
           >
@@ -177,7 +178,7 @@ const ProjectGallery = ({
           ))}
         </div>
 
-        <div className="gallery-progress" aria-hidden="true">
+        <div className="gallery-progress" data-flow="projects-fade" aria-hidden="true">
           <div ref={assignProgressRef} className="gallery-progress-fill" />
         </div>
       </div>

@@ -3,6 +3,7 @@ import Hero from "./components/Hero";
 import Experience from "./components/Experience";
 import HeroExperienceGate from "./components/HeroExperienceGate";
 import Projects from "./components/Projects";
+import ProjectsToSkillsStage from "./components/ProjectsToSkillsStage";
 import Skills from "./components/Skills";
 import Education from "./components/Education";
 import PageShell from "./components/PageShell";
@@ -33,7 +34,9 @@ function App() {
 
         <Projects />
 
-        <Skills />
+        <ProjectsToSkillsStage>
+          <Skills />
+        </ProjectsToSkillsStage>
 
         <Education />
       </PageShell>

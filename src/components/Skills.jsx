@@ -38,6 +38,7 @@ const Skills = () => {
       id="skills"
       className="skills-section"
       data-active-layer={activeLayer}
+      data-flow="skills-root"
     >
       <DeviconSprite />
       <div className="section-blueprint" aria-hidden="true" />
@@ -52,10 +53,16 @@ const Skills = () => {
             {/* Header Row */}
             <div className="skills-header">
               <div>
-                <h2 className="skills-title" aria-label={header.title}>
+                <h2
+                  className="skills-title"
+                  data-flow="skills-heading"
+                  aria-label={header.title}
+                >
                   <FallingLetters text={header.title} />
                 </h2>
-                <p className="skills-subtitle">{header.subtitle}</p>
+                <p className="skills-subtitle" data-flow="skills-copy">
+                  {header.subtitle}
+                </p>
               </div>
               <div className="skills-progress-readout" aria-hidden="true">
                 <span className="skills-progress-label">{progressLabel}</span>
@@ -91,6 +98,7 @@ const Skills = () => {
                 ref={(el) => {
                   cardRefs.current.cloud = el;
                 }}
+                data-flow="skills-aws"
                 className={[
                   "aws-frame",
                   isCloudActive ? "is-active" : "",

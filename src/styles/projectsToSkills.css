@@ -1,0 +1,101 @@
+/* Projects -> Skills Waterfall & Sequential Pop-up Flow */
+
+.p2s-flow-gate {
+  position: relative;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.p2s-sticky-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.p2s-sticky-stage.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.p2s-stage-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #080a14;
+  pointer-events: none;
+}
+
+.p2s-clone-scope.projects-section {
+  position: static;
+  margin-top: 0;
+  z-index: auto;
+  background: transparent;
+  overflow: visible;
+}
+
+.p2s-frame-layer,
+.p2s-cards-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.p2s-frame-layer {
+  z-index: 1;
+}
+
+.p2s-cards-layer {
+  z-index: 2;
+}
+
+.p2s-swap-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.p2s-card-mover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, filter;
+  pointer-events: none;
+}
+
+.p2s-skills-flow {
+  position: relative;
+  z-index: 3;
+}
+
+/* Prevent Skills section entrance transitions from fighting scrubbed P2S progress */
+[data-flow="skills-root"][data-p2s-flowing="true"] [data-flow="skills-node"],
+[data-flow="skills-root"][data-p2s-flowing="true"] [data-flow="skills-aws"],
+[data-flow="skills-root"][data-p2s-flowing="true"] [data-flow="skills-tools"],
+[data-flow="skills-root"][data-p2s-flowing="true"] [data-flow="skills-chip"],
+[data-flow="skills-root"][data-p2s-flowing="true"] .layer-card,
+[data-flow="skills-root"][data-p2s-flowing="true"] .aws-frame {
+  transition: none !important;
+}
+
+[data-flow="skills-root"][data-p2s-flowing="true"] .falling-char {
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+@media (max-width: 899px), (max-height: 559px), (prefers-reduced-motion: reduce) {
+  .p2s-flow-gate {
+    display: none;
+  }
+
+  .p2s-skills-flow {
+    margin-top: 0 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+}

@@ -33,6 +33,7 @@ const LayerCard = ({
       ref={assignRef}
       onPointerMove={handlePointerMove}
       style={{ "--si": entranceIndex }}
+      data-flow={variant === "wide" ? "skills-tools" : "skills-node"}
       className={[
         "layer-card",
         variant === "wide" ? "layer-card-wide" : "",

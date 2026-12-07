@@ -2,6 +2,7 @@ const TechChip = ({ chip, size = "sm", index = 0 }) => {
   return (
     <span
       className={`tech-chip ${size === "lg" ? "tech-chip-lg" : ""}`}
+      data-flow="skills-chip"
       style={{ "--ci": index }}
     >
       {chip.dot ? (
