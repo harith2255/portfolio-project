@@ -172,6 +172,12 @@ const NavTabs = () => {
       if (targetEl) {
         if (tab.id === "experience" && targetEl.dataset.passY) {
           targetY = Math.max(0, Number(targetEl.dataset.passY));
+        } else if (tab.id === "projects") {
+          const bridge = targetEl.querySelector(".ep-bridge-wrap") || targetEl;
+          targetY = Math.max(
+            0,
+            Math.round(bridge.getBoundingClientRect().top + window.scrollY) + 4
+          );
         } else {
           const spacer = targetEl.closest(".pin-spacer");
           const anchor = spacer || targetEl;
