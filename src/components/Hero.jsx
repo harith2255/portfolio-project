@@ -183,6 +183,25 @@ applications. Hands-on with double-entry accounting, payroll compliance, multi-s
               className="cta-primary"
               onPointerMove={handlePrimaryMove}
               onPointerLeave={handlePrimaryLeave}
+              onClick={(e) => {
+                e.preventDefault();
+                window.history.replaceState(null, "", "#projects");
+                window.dispatchEvent(
+                  new CustomEvent("nav:set-active", { detail: "projects" })
+                );
+                const el = document.getElementById("projects");
+                const bridge = el?.querySelector(".ep-bridge-wrap") || el;
+                if (!bridge) return;
+                const y = Math.max(
+                  0,
+                  Math.round(bridge.getBoundingClientRect().top + window.scrollY) + 4
+                );
+                if (window.__lenis) {
+                  window.__lenis.scrollTo(y);
+                } else {
+                  window.scrollTo({ top: y, behavior: "smooth" });
+                }
+              }}
             >
               View my work
             </a>
@@ -190,7 +209,7 @@ applications. Hands-on with double-entry accounting, payroll compliance, multi-s
               Contact me
             </a>
             <a
-              href="/Harith-kp-resume.pdf"
+              href="/Harith-KP-Resume.pdf"
               download
               className="cta-secondary cta-resume"
             >

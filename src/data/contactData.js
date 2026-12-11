@@ -9,7 +9,7 @@ export const CONTACT_CONFIG = {
     {
       label: "Resume (.pdf)",
       arrow: "↓",
-      href: "/Harith-kp-resume.pdf",
+      href: "/Harith-KP-Resume.pdf",
       download: true,
     },
     {

@@ -185,8 +185,8 @@ const TerminalForm = ({ isLive }) => {
 
     if (cmd === "resume") {
       const link = document.createElement("a");
-      link.href = "/Harith-kp-resume.pdf";
-      link.download = "Harith-kp-resume.pdf";
+      link.href = "/Harith-KP-Resume.pdf";
+      link.download = "Harith-KP-Resume.pdf";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

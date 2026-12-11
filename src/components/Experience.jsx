@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   AnimatePresence,
   motion as Motion,
@@ -9,8 +7,6 @@ import {
 import { FaArrowDown, FaBriefcase } from "react-icons/fa";
 import { EXPERIENCE_HEADER, TIMELINE_JOBS } from "../data/experienceData";
 import "../styles/experience.css";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -24,49 +20,43 @@ const Experience = () => {
     const el = sectionRef.current;
     if (!el || TIMELINE_JOBS.length < 2) return undefined;
 
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: "top top",
-      end: "bottom bottom",
-      onUpdate: () => {
-        const gateActive = Boolean(
-          document.querySelector("[data-hero-exp-gate='active']")
-        );
-        if (gateActive) {
-          setActiveJobId((prev) =>
-            prev === TIMELINE_JOBS[0].id ? prev : TIMELINE_JOBS[0].id
-          );
-          if (depthWrapRef.current) {
-            depthWrapRef.current.style.maskImage = "";
-            depthWrapRef.current.style.webkitMaskImage = "";
-          }
-          return;
+    let rafId = null;
+    const update = () => {
+      rafId = null;
+      const rect = el.getBoundingClientRect();
+      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+      const p = Math.max(0, Math.min(1, -rect.top / scrollable));
+
+      const idx = p >= 0.35 ? 1 : 0;
+      const nextId = TIMELINE_JOBS[idx].id;
+      setActiveJobId((prev) => (prev === nextId ? prev : nextId));
+
+      if (depthWrapRef.current) {
+        const t = p <= 0.72 ? 0 : Math.min(1, (p - 0.72) / 0.28);
+        if (t <= 0.001) {
+          depthWrapRef.current.style.maskImage = "";
+          depthWrapRef.current.style.webkitMaskImage = "";
+        } else {
+          const solidStop = Math.round(100 - t * 48);
+          const mask = `linear-gradient(to bottom, #000 0%, #000 ${solidStop}%, transparent 100%)`;
+          depthWrapRef.current.style.maskImage = mask;
+          depthWrapRef.current.style.webkitMaskImage = mask;
         }
+      }
+    };
 
-        const rect = el.getBoundingClientRect();
-        const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-        const p = Math.max(0, Math.min(1, -rect.top / scrollable));
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(update);
+    };
 
-        const idx = p >= 0.35 ? 1 : 0;
-        const nextId = TIMELINE_JOBS[idx].id;
-        setActiveJobId((prev) => (prev === nextId ? prev : nextId));
+    window.addEventListener("scroll", onScroll, { passive: true });
+    update();
 
-        if (depthWrapRef.current) {
-          const t = p <= 0.72 ? 0 : Math.min(1, (p - 0.72) / 0.28);
-          if (t <= 0.001) {
-            depthWrapRef.current.style.maskImage = "";
-            depthWrapRef.current.style.webkitMaskImage = "";
-          } else {
-            const solidStop = Math.round(100 - t * 48);
-            const mask = `linear-gradient(to bottom, #000 0%, #000 ${solidStop}%, transparent 100%)`;
-            depthWrapRef.current.style.maskImage = mask;
-            depthWrapRef.current.style.webkitMaskImage = mask;
-          }
-        }
-      },
-    });
-
-    return () => st.kill();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const activeJob =
