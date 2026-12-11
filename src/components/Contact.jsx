@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CONTACT_CONFIG } from "../data/contactData";
 import TerminalForm from "./TerminalForm";
 import RocketLauncher from "./RocketLauncher";
+import HeroMeshCanvas from "./HeroMeshCanvas";
 import "../styles/contact.css";
 
 function formatIST() {
@@ -58,6 +59,7 @@ const Contact = ({ contactRef, isCurtainMode, isLive }) => {
     >
       <div className="contact-bg-glow" aria-hidden="true" />
       <div className="contact-bg-dots" aria-hidden="true" />
+      <HeroMeshCanvas />
 
       <div className="contact-content-wrap">
         <div className="contact-grid">

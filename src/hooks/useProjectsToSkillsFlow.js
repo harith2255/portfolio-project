@@ -180,7 +180,7 @@ export function useProjectsToSkillsFlow() {
 
           const { totalCount } = computeExpectedFinalCards();
           visibleCount = Math.max(1, totalCount || 4);
-          pass = Math.round(Math.max(2.1 * vh, 520 * visibleCount));
+          pass = Math.round(Math.max(2.8 * vh, 760 * visibleCount));
 
           gateEl.style.marginTop = `${-frameHeight}px`;
           gateEl.style.height = `${gateBoxHeight + pass}px`;
@@ -592,7 +592,7 @@ export function useProjectsToSkillsFlow() {
           skillsFlowEl.style.transform = `translate3d(0, ${-pass}px, 0)`;
           skillsFlowEl.style.pointerEvents = "none";
           clearInlineStyles(allSkillsTargets, CLEAN_PROPS);
-          if (lastTab !== "projects") {
+          if (lastTab === "skills") {
             lastTab = "projects";
             window.dispatchEvent(
               new CustomEvent("nav:set-active", { detail: "projects" })
@@ -628,7 +628,7 @@ export function useProjectsToSkillsFlow() {
           trigger: gateEl,
           start: "top top",
           end: () => `+=${pass}`,
-          scrub: 0.8,
+          scrub: 1.1,
           invalidateOnRefresh: true,
           onRefresh: () => {
             measure();

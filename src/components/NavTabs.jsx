@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRafScroll } from "../hooks/useRafScroll";
 
 const TABS = [
@@ -122,8 +123,64 @@ const NavTabs = () => {
       if (window.innerWidth > 768) setMenuOpen(false);
     };
 
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
     updateActiveTab();
-    const initialSyncTimer = window.setTimeout(updateActiveTab, 120);
+    const scrollToInitialHash = () => {
+      if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    updateActiveTab();
+      const hashId = window.location.hash.slice(1);
+      if (!hashId || hashId === "home") return;
+      const el = document.getElementById(hashId);
+      if (!el) return;
+
+      let y = 0;
+      if (hashId === "contact") {
+        y = Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+      } else if (hashId === "experience" && el.dataset.passY) {
+        y = Math.max(0, Number(el.dataset.passY));
+      } else if (hashId === "projects") {
+        const bridge = el.querySelector(".ep-bridge-wrap") || el;
+        y = Math.max(
+          0,
+          Math.round(bridge.getBoundingClientRect().top + window.scrollY) + 4
+        );
+      } else if (hashId === "skills") {
+        const gate = document.querySelector(".p2s-flow-gate");
+        if (gate && gate.offsetHeight > 0) {
+          y = Math.max(
+            0,
+            Math.round(
+              gate.getBoundingClientRect().top +
+                window.scrollY +
+                gate.offsetHeight -
+                window.innerHeight
+            ) + 4
+          );
+        } else {
+          y = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY));
+        }
+      } else {
+        y = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY));
+      }
+
+      if (window.__lenis) {
+        window.__lenis.scrollTo(y, { immediate: true });
+      } else {
+        window.scrollTo({ top: y, behavior: "instant" });
+      }
+      ScrollTrigger.refresh();
+    };
+
+    const initialRaf = window.requestAnimationFrame(scrollToInitialHash);
+    const initialSyncTimer = window.setTimeout(scrollToInitialHash, 350);
+    window.addEventListener("load", scrollToInitialHash, { once: true });
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
@@ -133,7 +190,9 @@ const NavTabs = () => {
     window.addEventListener("nav:set-active", handleNavOverride);
 
     return () => {
+      window.cancelAnimationFrame(initialRaf);
       window.clearTimeout(initialSyncTimer);
+      window.removeEventListener("load", scrollToInitialHash);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
@@ -178,6 +237,26 @@ const NavTabs = () => {
             0,
             Math.round(bridge.getBoundingClientRect().top + window.scrollY) + 4
           );
+        } else if (tab.id === "skills") {
+          const gate = document.querySelector(".p2s-flow-gate");
+          if (gate && gate.offsetHeight > 0) {
+            targetY = Math.max(
+              0,
+              Math.round(
+                gate.getBoundingClientRect().top +
+                  window.scrollY +
+                  gate.offsetHeight -
+                  window.innerHeight
+              ) + 4
+            );
+          } else {
+            const spacer = targetEl.closest(".pin-spacer");
+            const anchor = spacer || targetEl;
+            targetY = Math.max(
+              0,
+              anchor.getBoundingClientRect().top + window.scrollY - 46
+            );
+          }
         } else {
           const spacer = targetEl.closest(".pin-spacer");
           const anchor = spacer || targetEl;

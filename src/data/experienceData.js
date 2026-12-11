@@ -165,4 +165,15 @@ export const SHIPPED_PROJECTS = [
     stripGradient: "linear-gradient(90deg, #ec4899, #8b7cff)",
     bloomColor: "radial-gradient(circle, rgba(236, 72, 153, 0.22), transparent 70%)",
   },
+  {
+    id: "order-conversion",
+    domain: "Automation · Document AI",
+    name: "Order Convert Platform",
+    image: "/projects/order-conversion.jpg",
+    description:
+      "Automated order conversion backend that extracts line items from PDFs, scanned images (OCR), CSVs and spreadsheets, validates schemas, and exports structured Excel orders.",
+    chips: ["PDF & OCR", "ExcelJS", "Express", "MongoDB", "Zod"],
+    stripGradient: "linear-gradient(90deg, #06b6d4, #6366f1)",
+    bloomColor: "radial-gradient(circle, rgba(6, 182, 212, 0.24), transparent 70%)",
+  },
 ];

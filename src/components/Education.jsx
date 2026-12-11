@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { EDUCATION_CONFIG } from "../data/educationData";
 import { useScrollReveal } from "../hooks/useScrollReveal";
 import EducationCard from "./EducationCard";
-import NextStage from "./NextStage";
 import Odometer from "./Odometer";
 import StageTracker from "./StageTracker";
 import StatTile from "./StatTile";
@@ -27,7 +26,7 @@ const Education = () => {
   const enteredRef = useRef(prefersReducedMotion());
 
   const statsRevealed = useScrollReveal(statsRef, { threshold: 0.92 });
-  const { header, stats, trackerLabels, cards, nextStage } = EDUCATION_CONFIG;
+  const { header, stats, trackerLabels, cards } = EDUCATION_CONFIG;
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
@@ -146,7 +145,6 @@ const Education = () => {
         </div>
 
         {/* 4) Next-Stage Link */}
-        <NextStage data={nextStage} />
       </div>
     </section>
   );

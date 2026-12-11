@@ -28,16 +28,31 @@ const Experience = () => {
       trigger: el,
       start: "top top",
       end: "bottom bottom",
-      onUpdate: (self) => {
-        const idx = self.progress >= 0.48 ? 1 : 0;
+      onUpdate: () => {
+        const gateActive = Boolean(
+          document.querySelector("[data-hero-exp-gate='active']")
+        );
+        if (gateActive) {
+          setActiveJobId((prev) =>
+            prev === TIMELINE_JOBS[0].id ? prev : TIMELINE_JOBS[0].id
+          );
+          if (depthWrapRef.current) {
+            depthWrapRef.current.style.maskImage = "";
+            depthWrapRef.current.style.webkitMaskImage = "";
+          }
+          return;
+        }
+
+        const rect = el.getBoundingClientRect();
+        const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+        const p = Math.max(0, Math.min(1, -rect.top / scrollable));
+
+        const idx = p >= 0.35 ? 1 : 0;
         const nextId = TIMELINE_JOBS[idx].id;
         setActiveJobId((prev) => (prev === nextId ? prev : nextId));
 
         if (depthWrapRef.current) {
-          const t =
-            self.progress <= 0.72
-              ? 0
-              : Math.min(1, (self.progress - 0.72) / 0.28);
+          const t = p <= 0.72 ? 0 : Math.min(1, (p - 0.72) / 0.28);
           if (t <= 0.001) {
             depthWrapRef.current.style.maskImage = "";
             depthWrapRef.current.style.webkitMaskImage = "";
